@@ -90,7 +90,33 @@ static void set_fullscreen(HWND h, int on) {
 void render_fullscreen(int on) { PostMessageA(g_hwnd, WM_APP, on, 0); }
 float render_widen(void) { return g_widen; }
 
+#define CURSOR_TIMER_ID 1
+#define CURSOR_HIDE_MS 2000
+
 static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
+    static int cursor_hidden = 0;
+    static LPARAM cursor_last_pos = -1;
+    if (msg == WM_CREATE) SetTimer(h, CURSOR_TIMER_ID, CURSOR_HIDE_MS, NULL);
+    if (msg == WM_MOUSEMOVE && lp != cursor_last_pos) {
+        cursor_last_pos = lp;
+        if (cursor_hidden) {
+            cursor_hidden = 0;
+            SetCursor(LoadCursor(NULL, IDC_ARROW));
+        }
+        SetTimer(h, CURSOR_TIMER_ID, CURSOR_HIDE_MS, NULL);
+    }
+    if (msg == WM_TIMER && wp == CURSOR_TIMER_ID) {
+        KillTimer(h, CURSOR_TIMER_ID);
+        cursor_hidden = 1;
+        POINT pt;
+        if (GetCursorPos(&pt) && SendMessageA(h, WM_NCHITTEST, 0, MAKELPARAM(pt.x, pt.y)) == HTCLIENT)
+            SetCursor(NULL);
+        return 0;
+    }
+    if (msg == WM_SETCURSOR && LOWORD(lp) == HTCLIENT && cursor_hidden) {
+        SetCursor(NULL);
+        return TRUE;
+    }
     if (msg == WM_CLOSE) ExitProcess(0);
     if (msg == WM_APP) set_fullscreen(h, (int)wp);
     if (msg == WM_SYSKEYDOWN && wp == VK_RETURN) { /* Alt+Enter, remembered like the menu's FULLSCREEN */
