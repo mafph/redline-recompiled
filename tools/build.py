@@ -55,6 +55,18 @@ def vcvars():
                               r"VC\Auxiliary\Build\vcvars64.bat"], capture_output=True, text=True).stdout.split("\n")
         if out[0].strip():
             return out[0].strip()
+    cache = os.path.join(ROOT, "build", "vcvars.json")
+    if os.path.exists(cache):
+        saved = json.load(open(cache))
+        bat = saved.get("vcvars", "")
+        if bat and os.path.exists(bat) and has_cl(saved.get("env", {})):
+            return bat
+    for root in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)")):
+        if not root:
+            continue
+        found = sorted(glob.glob(os.path.join(root, "Microsoft Visual Studio", "*", "*", "VC", "Auxiliary", "Build", "vcvars64.bat")), reverse=True)
+        if found:
+            return found[0]
     sys.exit("Visual Studio's C++ build tools were not found (https://visualstudio.microsoft.com/visual-cpp-build-tools/)")
 
 
