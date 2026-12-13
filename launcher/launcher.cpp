@@ -983,6 +983,7 @@ static const Setting g_settings[] = { /* every row of the game's Recomp Settings
     {"enhaudio", "Enhanced audio", "Clearer sound, reverb, fuller bass and wider stereo.", 1, 2, {1, 0}, {"On", "Off"}, 1},
     {"speakers", "Speakers", "Auto plays the game's 5.1 mix on 5.1 and 7.1 speakers.", 0, 2, {0, 1}, {"Auto", "Stereo"},
      1},
+    {"musicdir", "Custom music", "Folder with .wma tracks for Xbox Custom Soundtracks.", 0, 0, {0}, {"None"}, 1},
 };
 static int g_tab; /* the settings tab shown */
 #define NSETTINGS (int)(sizeof g_settings / sizeof g_settings[0])
@@ -1370,12 +1371,21 @@ static void draw_settings(float w, float h, float x0, float top) {
         D2D1_RECT_F val = D2D1::RectF(card.right - 180, ry + 8, card.right - 20, ry + rowh - 8);
         int id = B_SET0 + i, hov = g_hover == id || g_hover == id + 50;
         rounded(val, 8, rgb(0xFFFFFF, hov ? 0.10f : 0.05f), rgb(0xFFFFFF, 0.10f));
-        text(g_settings[i].names[setting_index(i)], g_f_label, val, C_TEXT, 1, DWRITE_TEXT_ALIGNMENT_CENTER);
-        text("\xE2\x80\xB9", g_f_label, D2D1::RectF(val.left + 6, val.top, val.left + 26, val.bottom), C_MUTED, 1, DWRITE_TEXT_ALIGNMENT_CENTER);
-        text("\xE2\x80\xBA", g_f_label, D2D1::RectF(val.right - 26, val.top, val.right - 6, val.bottom), C_MUTED, 1, DWRITE_TEXT_ALIGNMENT_CENTER);
-        hit(id, val);
-        hit(id + 50, D2D1::RectF(val.left, val.top, val.left + 40, val.bottom)); /* the left arrow goes back: after val,
-                                                                                    since hit_test takes the last */
+        if (g_settings[i].n == 0) {
+            char dir[MAX_PATH] = {0};
+            GetPrivateProfileStringA("recomp", g_settings[i].key, "", dir, MAX_PATH, g_rini);
+            const char *slash = dir[0] ? strrchr(dir, '\\') : NULL;
+            const char *label = dir[0] ? (slash && slash[1] ? slash + 1 : dir) : "Browse...";
+            text(label, g_f_label, val, C_TEXT, 1, DWRITE_TEXT_ALIGNMENT_CENTER);
+            hit(id, val);
+        } else {
+            text(g_settings[i].names[setting_index(i)], g_f_label, val, C_TEXT, 1, DWRITE_TEXT_ALIGNMENT_CENTER);
+            text("\xE2\x80\xB9", g_f_label, D2D1::RectF(val.left + 6, val.top, val.left + 26, val.bottom), C_MUTED, 1, DWRITE_TEXT_ALIGNMENT_CENTER);
+            text("\xE2\x80\xBA", g_f_label, D2D1::RectF(val.right - 26, val.top, val.right - 6, val.bottom), C_MUTED, 1, DWRITE_TEXT_ALIGNMENT_CENTER);
+            hit(id, val);
+            hit(id + 50, D2D1::RectF(val.left, val.top, val.left + 40, val.bottom)); /* the left arrow goes back: after val,
+                                                                                        since hit_test takes the last */
+        }
     }
 }
 
@@ -1520,7 +1530,21 @@ static void click(int id) {
     }
     default:
         if (id >= B_SET0 + 50) setting_cycle(id - B_SET0 - 50, -1);
-        else if (id >= B_SET0) setting_cycle(id - B_SET0, 1);
+        else if (id >= B_SET0) {
+            int idx = id - B_SET0;
+            if (g_settings[idx].n == 0) {
+                char path[MAX_PATH] = {0};
+                BROWSEINFOA bi = {g_wnd};
+                bi.lpszTitle = "Select folder with .wma tracks for Custom Soundtracks";
+                bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
+                LPITEMIDLIST pidl = SHBrowseForFolderA(&bi);
+                if (pidl && SHGetPathFromIDListA(pidl, path))
+                    WritePrivateProfileStringA("recomp", g_settings[idx].key, path, g_rini);
+                if (pidl) CoTaskMemFree(pidl);
+            } else {
+                setting_cycle(idx, 1);
+            }
+        }
     }
     place_log();
     InvalidateRect(g_wnd, NULL, FALSE);

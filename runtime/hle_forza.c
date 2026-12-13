@@ -57,7 +57,88 @@ static int screen_rate(void) {
 
 int forza_fps(void) { return g_fps; }
 
+static void soundtrack_sync(void) {
+    char dir[MAX_PATH];
+    cfg_str("musicdir", dir, sizeof dir);
+    if (!dir[0]) return;
+    char pat[MAX_PATH];
+    snprintf(pat, sizeof pat, "%s\\*.wma", dir);
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pat, &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+
+    char base[MAX_PATH], sub[MAX_PATH];
+    snprintf(base, sizeof base, "%s\\..\\hdd", guest_path_root());
+    CreateDirectoryA(base, NULL);
+    snprintf(base, sizeof base, "%s\\..\\hdd\\Partition1", guest_path_root());
+    CreateDirectoryA(base, NULL);
+    snprintf(base, sizeof base, "%s\\..\\hdd\\Partition1\\TDATA", guest_path_root());
+    CreateDirectoryA(base, NULL);
+    snprintf(base, sizeof base, "%s\\..\\hdd\\Partition1\\TDATA\\fffe0000", guest_path_root());
+    CreateDirectoryA(base, NULL);
+    snprintf(base, sizeof base, "%s\\..\\hdd\\Partition1\\TDATA\\fffe0000\\music", guest_path_root());
+    CreateDirectoryA(base, NULL);
+    snprintf(sub, sizeof sub, "%s\\0001", base);
+    CreateDirectoryA(sub, NULL);
+
+    uint8_t hdr[512] = {0}, st[512] = {0};
+    uint8_t *songs = calloc(84, 512);
+    uint32_t n = 0;
+    do {
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+        if (n >= 84) break;
+        uint32_t id = n + 1;
+        char src[MAX_PATH], dst[MAX_PATH];
+        snprintf(src, sizeof src, "%s\\%s", dir, fd.cFileName);
+        snprintf(dst, sizeof dst, "%s\\%08X.wma", sub, id);
+        DeleteFileA(dst);
+        if (!CreateHardLinkA(dst, src, NULL)) CopyFileA(src, dst, FALSE);
+
+        uint8_t *e = songs + n * 512;
+        *(uint32_t *)(e + 0x00) = 0x00025353;
+        *(uint32_t *)(e + 0x04) = id;
+        *(uint32_t *)(e + 0x08) = 1;
+        *(uint32_t *)(e + 0x0C) = 180000; /* 3:00 placeholder duration */
+        WCHAR wname[64] = {0};
+        MultiByteToWideChar(CP_ACP, 0, fd.cFileName, -1, wname, 64);
+        WCHAR *dot = wcsrchr(wname, L'.');
+        if (dot) *dot = 0;
+        memcpy(e + 0x10, wname, sizeof wname);
+        *(uint32_t *)(st + 0x0C + n * 4) = id;
+        n++;
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+
+    if (n > 0) {
+        *(uint32_t *)(hdr + 0x00) = 1;
+        *(uint32_t *)(hdr + 0x04) = 1;
+        *(uint32_t *)(hdr + 0x08) = 2;
+        *(uint32_t *)(hdr + 0x0C) = 1;
+        *(uint32_t *)(hdr + 0x19C) = n + 1;
+
+        *(uint32_t *)(st + 0x00) = 0x00034973;
+        *(uint32_t *)(st + 0x04) = 1;
+        *(uint32_t *)(st + 0x08) = n;
+        *(uint32_t *)(st + 0x15C) = n * 180000;
+        static const WCHAR st_name[] = L"Custom Music";
+        memcpy(st + 0x160, st_name, sizeof st_name);
+
+        char db[MAX_PATH];
+        snprintf(db, sizeof db, "%s\\ST.DB", base);
+        FILE *f = fopen(db, "wb");
+        if (f) {
+            fwrite(hdr, 1, 512, f);
+            fwrite(st, 1, 512, f);
+            fwrite(songs, 512, n, f);
+            fclose(f);
+            fprintf(stderr, "[forza] custom soundtrack: %u .wma tracks from %s\n", n, dir);
+        }
+    }
+    free(songs);
+}
+
 void forza_init(void) {
+    soundtrack_sync();
     g_fps = cfg_get("FRAMERATE", "framerate", 0);
     if (!g_fps) fprintf(stderr, "[forza] frame rate: auto, %d (the screen's refresh rate)\n", g_fps = screen_rate());
     if (g_fps > 60) g_vblank_hz = g_fps;
