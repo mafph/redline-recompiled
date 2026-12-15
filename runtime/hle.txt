@@ -101,19 +101,20 @@ XInputGetState
 XInputSetState
 
 # XAPI fibers: on host fibers, since a lifted SwitchToFiber cannot move the host stack (runtime/hle_fiber.c)
-0x268EB3 CreateFiber
-0x268F52 SwitchToFiber
-0x268F91 ConvertThreadToFiber
-0x268F3F DeleteFiber
+0x268A91 CreateFiber
+0x268B30 SwitchToFiber
+0x268B6F ConvertThreadToFiber
+0x268B1D DeleteFiber
 # Forza: enhancements (runtime/hle_forza.c)
-0x1D96C0 ForzaDisplayModeSupported
-0x340C0 ForzaStringLookup
-0x35B040 ForzaMainMenu
-0x98230 ForzaScreenSwitch
-0x597E0 ForzaHumanControls
-0xB0A50 ForzaCarDrivers
-0x2C410 ForzaWheelSlip
-Lock2DSurface
+0x1D9010 ForzaDisplayModeSupported
+0x34180 ForzaStringLookup
+0x35AB10 ForzaMainMenu
+0x982E0 ForzaScreenSwitch
+0x59790 ForzaHumanControls
+0xB0610 ForzaCarDrivers
+0x2C4C0 ForzaWheelSlip
+0x3BF720 Lock2DSurface
 # Bink: cutscene upscaling (runtime/hle_bink.c)
-0x3ACF90 BinkCopyToBuffer
-0x3A99B0 BinkWrapperOpen
+0x3ACA10 BinkCopyToBuffer
+0x3A9430 BinkWrapperOpen
+0x3C24D2 CMiniport_CreateCtxDmaObject

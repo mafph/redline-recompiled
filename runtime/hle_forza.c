@@ -111,11 +111,11 @@ static uint16_t accel_slip_rumble(float slip) {
 static uint32_t g_trigger_player_car;
 static uint32_t g_trigger_seen_base[32];
 /* The game's own four-wheel slip pass (0x2C410): aggregate its result once per four wheels. */
-extern GuestFn o_0002C410;
+extern GuestFn o_0002C4C0;
 void hle_ForzaWheelSlip(X86Ctx *c) {
     uint32_t base = ARG(0), wheel = ARG(1), result_ctx = c->ecx;
     int trace = getenv("TRIGGERTRACE") != NULL;
-    o_0002C410(c);
+    o_0002C4C0(c);
 
     /* The candidate wheel-physics object links back to the player's CCar at +0x3250.
      * AI cars have different CCar pointers here, so only this object's slip may rumble. */
@@ -240,7 +240,7 @@ void hle_ForzaWheelSlip(X86Ctx *c) {
     }
 }
 static uint32_t g_auto_car, g_auto_ai; /* the player's car and its AI during 0xB0A50 */
-extern GuestFn o_000B0A50;
+extern GuestFn o_000B0610;
 void hle_ForzaCarDrivers(X86Ctx *c) {
     uint32_t car = M32(c->esp + 4), human = M32(car + 0x40), ai = M32(car + 0x44);
     int is_player = human && M32(human) == 0x4902A4u;
@@ -252,21 +252,21 @@ void hle_ForzaCarDrivers(X86Ctx *c) {
     achieve_car(car, is_player);
     if (is_player && !forza_racing()) input_set_trigger_rumble(0, 0, 0);
     if (!g_autodrive || !is_player || !ai) { /* CHumanDriver's vtable */
-        o_000B0A50(c);
+        o_000B0610(c);
         return;
     }
     g_auto_car = car, g_auto_ai = ai;
     M32(car + 0x44) = 0;
-    o_000B0A50(c);
+    o_000B0610(c);
     M32(car + 0x44) = ai;
     g_auto_car = g_auto_ai = 0;
 }
 
-extern GuestFn o_000597E0;
+extern GuestFn o_00059790;
 void hle_ForzaHumanControls(X86Ctx *c) {
     uint32_t self = c->ecx, car = M32(self + 0x18), ai = car && car == g_auto_car ? g_auto_ai : 0;
     if (!ai) {
-        o_000597E0(c);
+        o_00059790(c);
         return;
     }
     uint32_t ctl = M32(c->esp + 4), arg = M32(c->esp + 8), mode = M32(ai + 0x64); /* return address, the controls, the
@@ -292,10 +292,10 @@ void hle_ForzaHumanControls(X86Ctx *c) {
  * surface; once D3D has waited for the GPU, a level 0 the game rendered to is copied back from its host target
  * (render.c), which is all that was ever drawn. Data (+4) is the surface's physical address. */
 void render_readback(uint32_t addr, uint32_t fmt, uint32_t size);
-extern GuestFn o_003BFCA0;
+extern GuestFn o_003BF720;
 void hle_Lock2DSurface(X86Ctx *c) {
     uint32_t p = ARG(0), level = ARG(1);
-    o_003BFCA0(c);
+    o_003BF720(c);
     if (!level) render_readback(M32(p + 4), M32(p + 0xC), M32(p + 0x10));
 }
 
@@ -317,9 +317,9 @@ void forza_vblank(void) {
  * recomp.ini, starts waiting for a new key, or opens a page; one that returns no screen is taken as a return to this
  * one. Menu text is a LocString {own text, -, string table 0x5BB308, u16 id} resolved by the table's Lookup (0x340C0)
  * whenever it is drawn, so ids from 0xF000 up are answered here, with the values as saved. */
-extern GuestFn o_000340C0; /* lifted originals */
-extern GuestFn o_0035B040;
-extern GuestFn o_00098230;
+extern GuestFn o_00034180; /* lifted originals */
+extern GuestFn o_0035AB10;
+extern GuestFn o_000982E0;
 
 #define STRINGS 0x5BB308u /* the UI string table */
 #define MY_ID 0xF000u     /* 0: entry and title, 1: its description, then label and description per row
@@ -466,7 +466,7 @@ void hle_ForzaStringLookup(X86Ctx *c) { /* StringTable::Lookup(id) (thiscall) ->
     enum { CHARS = 256 };
     uint32_t id = ARG(0) & 0xFFFF;
     if (id < MY_ID || id >= MY_ID + SLOTS) {
-        o_000340C0(c);
+        o_00034180(c);
         return;
     }
     static uint32_t buf;
@@ -566,7 +566,7 @@ static void achievements_screen(X86Ctx *c) {
 }
 
 void hle_ForzaMainMenu(X86Ctx *c) { /* MainMenu::MainMenu(arg) (thiscall), then our items after OPTIONS */
-    o_0035B040(c);
+    o_0035AB10(c);
     uint32_t screen = c->eax;
     build_rows();
     add_item(c, screen, MY_ID + 2 + 2 * ACH_ROW, 8 /* the OPTIONS icon of ico_Main.xpr */, achievements_screen);
@@ -581,7 +581,7 @@ void hle_ForzaMainMenu(X86Ctx *c) { /* MainMenu::MainMenu(arg) (thiscall), then 
 static uint32_t g_ui;
 void hle_ForzaScreenSwitch(X86Ctx *c) {
     g_ui = c->ecx;
-    o_00098230(c);
+    o_000982E0(c);
 }
 
 /* a vtable's class from MSVC RTTI: the complete object locator sits at vtable-4, its type descriptor at +12, whose

@@ -554,6 +554,8 @@ int main(int argc, char **argv) {
     if (!GetFullPathNameA(game, MAX_PATH, g_root, NULL)) return 1;
     char xbe[MAX_PATH];
     snprintf(xbe, sizeof xbe, "%s\\Forza.xbe", g_root);
+    if (GetFileAttributesA(xbe) == INVALID_FILE_ATTRIBUTES)
+        snprintf(xbe, sizeof xbe, "%s\\default.xbe", g_root);
 
     /* 1080's back buffers take ~25 MB more than 128 MiB leaves a race, and 720p ran out after a few races too
      * (GitHub #17); the write-combined alias of RAM must end below the NV2A registers (WC_ALIAS + RAM <= NV2A_BASE,
