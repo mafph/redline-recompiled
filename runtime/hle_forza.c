@@ -42,6 +42,10 @@ void hle_ForzaDisplayModeSupported(X86Ctx *c) {
 int g_vblank_hz = 60; /* the emulated vblank's rate (thread.c) */
 static int g_fps, g_autodrive;
 
+/* World moved these globals from the USA image: vblanks per frame and refresh denominator. */
+#define FORZA_VBLANKS_PER_FRAME 0x554944u
+#define FORZA_REFRESH_RATE      0x554950u
+
 /* FRAME RATE AUTO: the refresh rate of the screen the window opens on, so each frame is on screen for one refresh (60
  * a second on a 144 Hz screen without G-Sync / FreeSync showed each for 2 and 3 refreshes in turn: a judder). Windows
  * gives 59.94 Hz as 59; past 165 it is halved (240 -> 120), and 60 is the least. */
@@ -61,7 +65,7 @@ void forza_init(void) {
     g_fps = cfg_get("FRAMERATE", "framerate", 0);
     if (!g_fps) fprintf(stderr, "[forza] frame rate: auto, %d (the screen's refresh rate)\n", g_fps = screen_rate());
     if (g_fps > 60) g_vblank_hz = g_fps;
-    if (g_fps != 30) M32(0x554F24u) = 1; /* before the game builds its presentation interval from it */
+    if (g_fps != 30) M32(FORZA_VBLANKS_PER_FRAME) = 1; /* before the game builds its presentation interval from it */
     g_autodrive = getenv("AUTODRIVE") != NULL;
     /* ULTRAWIDE: the camera's aspect (0x554F00) comes from these, 16:9 and split-screen's 32:9 (0x95A54, 0x1DA9C0);
      * the game keeps the vertical view and sees more to the sides. The showroom's (0x33AB9E: viewport width / height
@@ -305,7 +309,7 @@ void forza_vblank(void) {
     uint32_t now = nv2a_display();
     vblanks++;
     if (now != shown) { /* a new frame on screen: the next ones step as long as it took (at most 4 vblanks: loads) */
-        if (shown) M32(0x554F30u) = g_vblank_hz / (vblanks < 4 ? vblanks : 4); /* 60, 120, 144: whole numbers */
+        if (shown) M32(FORZA_REFRESH_RATE) = g_vblank_hz / (vblanks < 4 ? vblanks : 4); /* 60, 120, 144: whole numbers */
         shown = now, vblanks = 0;
     }
 }
