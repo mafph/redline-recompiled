@@ -312,7 +312,7 @@ void forza_vblank(void) {
 
 /* ---------------- Recomp Settings menu ----------------
  * Main menu items after OPTIONS: ACHIEVEMENTS (page 4), RECOMP SETTINGS and QUIT GAME. RECOMP SETTINGS opens a
- * screen built like Options (0x15A870: a title, then items added by 0x199580(label, description, icon, screen factory,
+ * screen built like Options (0x15A870: a title, then items added by 0x198C90(label, description, icon, screen factory,
  * 0)) whose rows are this port's settings and pages of keyboard keys and controller buttons. A row's "factory" (called with ecx = the row's holder, which tells the rows apart) cycles its value in
  * recomp.ini, starts waiting for a new key, or opens a page; one that returns no screen is taken as a return to this
  * one. Menu text is a LocString {own text, -, string table 0x5BB308, u16 id} resolved by the table's Lookup (0x340C0)
@@ -496,11 +496,11 @@ static struct {
 } g_holders[256]; /* the item each row was added as, newest last (a screen is built anew whenever it opens) */
 static int g_nholders;
 
-/* screen->AddItem(label id, label id + 1, icon, fn) (0x199580); returns the item's holder, the vector's last entry */
+/* screen->AddItem(label id, label id + 1, icon, fn) (0x198C90); returns the item's holder, the vector's last entry */
 static uint32_t add_item(X86Ctx *c, uint32_t screen, uint32_t label, uint32_t icon, void (*fn)(X86Ctx *c)) {
     uint32_t a[5] = {locstr(0, label), locstr(1, label + 1), icon, hle_thunk(fn), 0};
     c->ecx = screen;
-    guest_call(c, 0x199580, 5, a);
+    guest_call(c, 0x198C90, 5, a);
     return M32(M32(screen + 0x2010) - 4);
 }
 
@@ -537,7 +537,7 @@ static uint32_t make_screen(X86Ctx *c, int screen) {
     uint32_t a[6] = {0, locstr(0, title), 0x4AC840 /* ico_main_options.xpr */, 0x4AC868 /* bkgd_OP_main.xpr */,
                      locstr(1, 0), 0x4A4708 /* "UIFullScreenMenu" */};
     c->ecx = s;
-    guest_call(c, 0x199250, 6, a);
+    guest_call(c, 0x198960, 6, a);
     M32(s) = 0x4AC7C4, M32(s + 0x28) = 0x4AC74C, M32(s + 0xE0) = 0x4AC744, M32(s + 0xE4) = 0x4AC73C;
     M8(s + 0x2158) = 0;
     for (int r = 0; r < g_nrows; r++)
