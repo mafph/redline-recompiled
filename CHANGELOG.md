@@ -14,6 +14,8 @@
 ## Unreleased
 
 ### New
+- Convert MP3 and other common audio formats to WMA from Settings > Convert to WMA. The launcher saves copies in the
+  Custom music folder and carries title, artist and album tags across when Windows can read them.
 - Custom music: choose a folder in the launcher's Settings with Xbox-compatible `.wma` tracks. On the next game
   start, Redline copies them into its local Xbox hard-drive folder and builds the soundtrack database, so the game
   can list them through its custom soundtrack option. The source music folder is left untouched.

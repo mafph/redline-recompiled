@@ -66,7 +66,33 @@ enum { STDB_BLOCK = 512, STDB_MAX_SONGS = 500, STDB_SONGS_PER_GROUP = 6, STDB_MA
 
 typedef struct {
     char name[MAX_PATH];
+    char path[MAX_PATH];
 } MusicTrack;
+
+static void music_collect(const char *dir, MusicTrack *tracks, uint32_t *count) {
+    char pat[MAX_PATH];
+    snprintf(pat, sizeof pat, "%s\\*", dir);
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pat, &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        if (!strcmp(fd.cFileName, ".") || !strcmp(fd.cFileName, "..")) continue;
+        char path[MAX_PATH];
+        if (snprintf(path, sizeof path, "%s\\%s", dir, fd.cFileName) >= MAX_PATH) continue;
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) music_collect(path, tracks, count);
+        } else {
+            const char *ext = strrchr(fd.cFileName, '.');
+            if (!ext || _stricmp(ext, ".wma") || *count >= STDB_MAX_SONGS) continue;
+            MusicTrack *track = &tracks[(*count)++];
+            strncpy(track->name, fd.cFileName, sizeof track->name - 1);
+            track->name[sizeof track->name - 1] = 0;
+            strncpy(track->path, path, sizeof track->path - 1);
+            track->path[sizeof track->path - 1] = 0;
+        }
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+}
 
 static int music_track_compare(const void *a, const void *b) {
     int folded = _stricmp(((const MusicTrack *)a)->name, ((const MusicTrack *)b)->name);
@@ -107,22 +133,9 @@ static void soundtrack_sync(void) {
     char dir[MAX_PATH];
     cfg_str("musicdir", dir, sizeof dir);
     if (!dir[0]) return;
-    char pat[MAX_PATH];
-    snprintf(pat, sizeof pat, "%s\\*.wma", dir);
-    WIN32_FIND_DATAA fd;
-    HANDLE h = FindFirstFileA(pat, &fd);
-    if (h == INVALID_HANDLE_VALUE) return;
-
     MusicTrack tracks[STDB_MAX_SONGS];
     uint32_t n = 0;
-    do {
-        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
-        if (n == STDB_MAX_SONGS) break;
-        strncpy(tracks[n].name, fd.cFileName, sizeof tracks[n].name - 1);
-        tracks[n].name[sizeof tracks[n].name - 1] = 0;
-        n++;
-    } while (FindNextFileA(h, &fd));
-    FindClose(h);
+    music_collect(dir, tracks, &n);
     if (!n) return;
     qsort(tracks, n, sizeof tracks[0], music_track_compare);
 
@@ -186,7 +199,7 @@ static void soundtrack_sync(void) {
             snprintf(sub, sizeof sub, "%s\\%04u", base, group);
             if (!CreateDirectoryA(sub, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) { ok = 0; break; }
             char src[MAX_PATH], dst[MAX_PATH];
-            snprintf(src, sizeof src, "%s\\%s", dir, tracks[index].name);
+            snprintf(src, sizeof src, "%s", tracks[index].path);
             snprintf(dst, sizeof dst, "%s\\%08u.wma", sub, id);
             DeleteFileA(dst);
             if (!CreateHardLinkA(dst, src, NULL) && !CopyFileA(src, dst, FALSE)) { ok = 0; break; }

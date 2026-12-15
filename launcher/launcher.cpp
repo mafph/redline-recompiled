@@ -20,6 +20,7 @@
  * game's Recomp Settings), and links to the saves, the game's log and the game folder.
  */
 #define WIN32_LEAN_AND_MEAN
+#define COBJMACROS
 #include <windows.h>
 #include <windowsx.h>
 #include <commdlg.h>
@@ -32,6 +33,12 @@
 #include <uxtheme.h>
 #include <d2d1.h>
 #include <dwrite.h>
+#include <mfapi.h>
+#include <mfidl.h>
+#include <mfreadwrite.h>
+#include <mferror.h>
+#include <propsys.h>
+#include <propkey.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -51,6 +58,10 @@
 #pragma comment(lib, "uxtheme.lib")
 #pragma comment(lib, "d2d1.lib")
 #pragma comment(lib, "dwrite.lib")
+#pragma comment(lib, "mfplat.lib")
+#pragma comment(lib, "mfreadwrite.lib")
+#pragma comment(lib, "mfuuid.lib")
+#pragma comment(lib, "propsys.lib")
 
 #define XBE_SHA1 "e60a968e7ea73a1065b87dc1120f0b02e2eb1b58" /* Forza Motorsport (USA) (Rev 1), Forza.xbe */
 
@@ -58,6 +69,7 @@
 #define WM_DONE (WM_APP + 2) /* wParam: 1 built */
 #define WM_STEP (WM_APP + 3) /* the build moved to another step */
 #define WM_UPDATE (WM_APP + 4) /* the update check found a newer release (g_update_*) */
+#define WM_MUSIC_DONE (WM_APP + 5)
 #define REPO "DivxPlays/redline-recompiled"
 
 /* The build's tools, fetched on the first Build from their makers' own downloads, checked against the SHA-256 pinned
@@ -122,6 +134,11 @@ static const int g_pack_weight[] = {2, 8, 90}; /* percent of the whole: the upsc
 #define PACK_STEPS 3
 static volatile LONG g_sub_done, g_sub_total; /* the step's own progress ("progress: a/b" lines); total 0: none */
 static int g_pack_failed;                     /* the last Make 4x textures stopped (g_fail_line says why) */
+static char g_music_files[64][MAX_PATH];
+static int g_music_count;
+static char g_music_dest[MAX_PATH];
+static volatile LONG g_music_done, g_music_total;
+static char g_music_status[160];
 
 /* ---------------- the build ---------------- */
 
@@ -861,6 +878,145 @@ static void cancel_build(void) {
     if (h) TerminateJobObject(h, 1);
 }
 
+/* Convert common Windows audio formats to WMA with the system's Media Foundation codecs. */
+static int music_convert(const char *src, const char *dst) {
+    if (!_stricmp(src, dst) || exists(dst)) return 1;
+    IMFSourceReader *reader = NULL;
+    IMFSinkWriter *writer = NULL;
+    IMFMediaType *type = NULL;
+    IPropertyStore *source_props = NULL, *dest_props = NULL;
+    static const PROPERTYKEY *const keys[] = {&PKEY_Title, &PKEY_Music_Artist, &PKEY_Music_AlbumArtist,
+                                               &PKEY_Music_AlbumTitle, &PKEY_Music_Genre, &PKEY_Music_TrackNumber};
+    PROPVARIANT values[sizeof keys / sizeof keys[0]];
+    for (unsigned i = 0; i < sizeof keys / sizeof keys[0]; i++) PropVariantInit(&values[i]);
+    DWORD stream = 0, out = 0;
+    int ok = 0;
+    WCHAR wsrc[MAX_PATH], wdst[MAX_PATH];
+    MultiByteToWideChar(CP_ACP, 0, src, -1, wsrc, MAX_PATH);
+    MultiByteToWideChar(CP_ACP, 0, dst, -1, wdst, MAX_PATH);
+    if (SUCCEEDED(SHGetPropertyStoreFromParsingName(wsrc, NULL, GPS_DEFAULT, IID_PPV_ARGS(&source_props))))
+        for (unsigned i = 0; i < sizeof keys / sizeof keys[0]; i++) source_props->GetValue(*keys[i], &values[i]);
+    if (FAILED(MFCreateSourceReaderFromURL(wsrc, NULL, &reader)) ||
+        FAILED(MFCreateSinkWriterFromURL(wdst, NULL, NULL, &writer)) ||
+        FAILED(MFCreateMediaType(&type))) goto done;
+    type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+    type->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_WMAudioV9);
+    type->SetUINT32(MF_MT_AUDIO_NUM_CHANNELS, 2);
+    type->SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, 44100);
+    type->SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
+    type->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 24000);
+    type->SetUINT32(MF_MT_AUDIO_BLOCK_ALIGNMENT, 1);
+    type->SetUINT32(MF_MT_ALL_SAMPLES_INDEPENDENT, TRUE);
+    if (FAILED(writer->AddStream(type, &out))) goto done;
+    type->Release(); type = NULL;
+    if (FAILED(MFCreateMediaType(&type))) goto done;
+    type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+    type->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_PCM);
+    type->SetUINT32(MF_MT_AUDIO_NUM_CHANNELS, 2);
+    type->SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, 44100);
+    type->SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
+    type->SetUINT32(MF_MT_AUDIO_BLOCK_ALIGNMENT, 4);
+    type->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 176400);
+    if (FAILED(reader->SetCurrentMediaType(MF_SOURCE_READER_FIRST_AUDIO_STREAM, NULL, type)) ||
+        FAILED(writer->BeginWriting())) goto done;
+    type->Release(); type = NULL;
+    for (;;) {
+        DWORD flags = 0;
+        LONGLONG time = 0;
+        IMFSample *sample = NULL;
+        HRESULT hr = reader->ReadSample(MF_SOURCE_READER_FIRST_AUDIO_STREAM, 0, &stream, &flags, &time, &sample);
+        if (FAILED(hr)) { if (sample) sample->Release(); goto done; }
+        if (flags & MF_SOURCE_READERF_ENDOFSTREAM) { if (sample) sample->Release(); break; }
+        if (sample) {
+            hr = writer->WriteSample(out, sample);
+            sample->Release();
+            if (FAILED(hr)) goto done;
+        }
+    }
+    ok = SUCCEEDED(writer->Finalize());
+done:
+    if (type) type->Release();
+    if (reader) reader->Release();
+    if (writer) writer->Release();
+    if (ok && SUCCEEDED(SHGetPropertyStoreFromParsingName(wdst, NULL, GPS_READWRITE, IID_PPV_ARGS(&dest_props)))) {
+        for (unsigned i = 0; i < sizeof keys / sizeof keys[0]; i++)
+            if (values[i].vt != VT_EMPTY) dest_props->SetValue(*keys[i], values[i]);
+        dest_props->Commit();
+    }
+    if (source_props) source_props->Release();
+    if (dest_props) dest_props->Release();
+    for (unsigned i = 0; i < sizeof keys / sizeof keys[0]; i++) PropVariantClear(&values[i]);
+    if (!ok) DeleteFileA(dst);
+    return ok;
+}
+
+static void music_collect(const char *path, int recursive) {
+    if (InterlockedCompareExchange(&g_cancel, 0, 0)) return;
+    DWORD attr = GetFileAttributesA(path);
+    if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY)) {
+        char pattern[MAX_PATH]; WIN32_FIND_DATAA fd;
+        snprintf(pattern, sizeof pattern, "%s\\*", path);
+        HANDLE h = FindFirstFileA(pattern, &fd);
+        if (h == INVALID_HANDLE_VALUE) return;
+        do {
+            if (!strcmp(fd.cFileName, ".") || !strcmp(fd.cFileName, "..")) continue;
+            char child[MAX_PATH];
+            if (snprintf(child, sizeof child, "%s\\%s", path, fd.cFileName) >= MAX_PATH) continue;
+            if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { if (recursive && !(fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) music_collect(child, 1); }
+            else if (g_music_count < 64) {
+                const char *ext = strrchr(fd.cFileName, '.');
+                if (ext && (_stricmp(ext, ".wma") == 0 || _stricmp(ext, ".mp3") == 0 || _stricmp(ext, ".wav") == 0 ||
+                            _stricmp(ext, ".flac") == 0 || _stricmp(ext, ".m4a") == 0 || _stricmp(ext, ".aac") == 0 ||
+                            _stricmp(ext, ".ogg") == 0 || _stricmp(ext, ".aiff") == 0))
+                    snprintf(g_music_files[g_music_count++], MAX_PATH, "%s", child);
+            }
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    } else if (g_music_count < 64) snprintf(g_music_files[g_music_count++], MAX_PATH, "%s", path);
+}
+
+static DWORD WINAPI music_thread(void *) {
+    CoInitializeEx(NULL, COINIT_MULTITHREADED);
+    if (FAILED(MFStartup(MF_VERSION, MFSTARTUP_LITE))) {
+        snprintf(g_music_status, sizeof g_music_status, "Windows audio codecs could not start.");
+        PostMessageA(g_wnd, WM_MUSIC_DONE, 0, 0); return 0;
+    }
+    int converted = 0, skipped = 0, failed = 0;
+    for (int i = 0; i < g_music_count && !g_cancel; i++) {
+        const char *base = strrchr(g_music_files[i], '\\');
+        const char *slash = strrchr(g_music_files[i], '/');
+        if (!base || (slash && slash > base)) base = slash;
+        base = base ? base + 1 : g_music_files[i];
+        char name[MAX_PATH], dst[MAX_PATH];
+        snprintf(name, sizeof name, "%s", base);
+        char *dot = strrchr(name, '.'); if (dot) strcpy(dot, ".wma"); else strcat(name, ".wma");
+        snprintf(dst, sizeof dst, "%s\\%s", g_music_dest, name);
+        const char *ext = strrchr(g_music_files[i], '.');
+        if ((ext && !_stricmp(ext, ".wma")) || exists(dst)) skipped++;
+        else if (music_convert(g_music_files[i], dst)) converted++;
+        else failed++;
+        InterlockedExchange(&g_music_done, i + 1);
+    }
+    MFShutdown(); CoUninitialize();
+    snprintf(g_music_status, sizeof g_music_status, "%d converted, %d already existed, %d failed%s.", converted, skipped, failed,
+             g_cancel ? " (cancelled)" : "");
+    PostMessageA(g_wnd, WM_MUSIC_DONE, 1, 0);
+    return 0;
+}
+
+static void start_music_convert(void) {
+    if (!g_music_count || InterlockedCompareExchange(&g_busy, 1, 0)) return;
+    GetPrivateProfileStringA("recomp", "musicdir", "", g_music_dest, MAX_PATH, g_rini);
+    if (!g_music_dest[0]) {
+        snprintf(g_music_dest, sizeof g_music_dest, "%s\\music", g_root);
+        CreateDirectoryA(g_music_dest, NULL);
+        WritePrivateProfileStringA("recomp", "musicdir", g_music_dest, g_rini);
+    } else CreateDirectoryA(g_music_dest, NULL);
+    g_cancel = 0; g_job = 2; g_music_done = 0; g_music_total = g_music_count; g_music_status[0] = 0;
+    SetWindowTextA(g_log, "");
+    CloseHandle(CreateThread(NULL, 0, music_thread, NULL, 0, NULL));
+}
+
 /* a dropped or chosen ISO or folder; returns 0 (and says why) when it is neither */
 static int set_source(const char *path) {
     char xbe[MAX_PATH];
@@ -1039,7 +1195,8 @@ static ULONGLONG g_anim; /* GetTickCount64 at start, for the progress shimmer */
 /* clickable things: ids; the rectangles of this frame (DIPs) */
 enum {
     B_ISO = 1, B_FOLDER, B_BUILD, B_PLAY, B_SETTINGS, B_DETAILS, B_CANCEL, B_DONE, B_SAVES, B_LOGS, B_GAME, B_REBUILD,
-    B_CHANGE, B_UPDATE, B_CHANGELOG, B_TAB0, B_TAB1, B_MODS, B_PACK, B_PACK_GO, B_SET0 = 100 /* + setting: its value; + 50: its left arrow */
+    B_CHANGE, B_UPDATE, B_CHANGELOG, B_TAB0, B_TAB1, B_MODS, B_PACK, B_PACK_GO, B_MUSIC, B_MUSIC_FILES,
+    B_MUSIC_FOLDER, B_MUSIC_GO, B_SET0 = 100 /* + setting: its value; + 50: its left arrow */
 };
 typedef struct {
     int id;
@@ -1358,6 +1515,7 @@ static void draw_settings(float w, float h, float x0, float top) {
         hit(id, r);
     }
     button(B_DONE, "Done", D2D1::RectF(x0 + cw - 140, top + 12, x0 + cw, top + 56), 0);
+    button(B_MUSIC, "Convert to WMA", D2D1::RectF(x0 + 500, top + 16, x0 + 650, top + 52), 2);
     int rows = 0;
     for (int i = 0; i < NSETTINGS; i++) rows += g_settings[i].tab == g_tab;
     D2D1_RECT_F card = D2D1::RectF(x0, y, x0 + cw, y + rowh * rows + 12);
@@ -1387,6 +1545,25 @@ static void draw_settings(float w, float h, float x0, float top) {
                                                                                         since hit_test takes the last */
         }
     }
+}
+
+static void draw_music(float w, float h, float x0, float top) {
+    float cw = w - x0 * 2 > 760 ? 760 : w - x0 * 2;
+    text("Convert music to WMA", g_f_head, D2D1::RectF(x0, top, x0 + 900, top + 64), C_TEXT);
+    text("Choose audio files or a folder. WMA copies go to the Custom music folder selected in Settings.",
+         g_f_body, D2D1::RectF(x0, top + 70, x0 + cw, top + 132), C_TEXT);
+    text("MP3, WAV, FLAC, M4A, AAC, OGG and AIFF are supported when Windows has a decoder. Title, artist and album tags are copied when Windows can read them. Originals are kept.",
+         g_f_body, D2D1::RectF(x0, top + 138, x0 + cw, top + 205), C_MUTED);
+    button(B_MUSIC_FILES, "Choose audio files", D2D1::RectF(x0, top + 228, x0 + 220, top + 282), 0, !g_busy, g_f_btn_big);
+    button(B_MUSIC_FOLDER, "Choose folder", D2D1::RectF(x0 + 236, top + 236, x0 + 400, top + 274), 2, !g_busy);
+    char msg[220];
+    if (g_busy && g_job == 2) snprintf(msg, sizeof msg, "Converting %ld of %ld...", g_music_done, g_music_total);
+    else if (g_music_status[0]) snprintf(msg, sizeof msg, "%s", g_music_status);
+    else snprintf(msg, sizeof msg, "%d audio file%s selected (up to 64).", g_music_count, g_music_count == 1 ? "" : "s");
+    text(msg, g_f_label, D2D1::RectF(x0, top + 300, x0 + cw, top + 340), g_music_status[0] ? C_TEXT : C_MUTED);
+    button(B_MUSIC_GO, g_busy && g_job == 2 ? "Cancel" : "Convert", D2D1::RectF(x0, top + 362, x0 + 220, top + 416), 0,
+           (g_busy && g_job == 2) || (!g_busy && g_music_count > 0), g_f_btn_big);
+    button(B_DONE, "Back", D2D1::RectF(x0 + 236, top + 370, x0 + 336, top + 406), 2);
 }
 
 static const Hit *hit_of(int id); /* the gamepad's focus (below) */
@@ -1432,6 +1609,7 @@ static void draw(void) {
     if (g_page == 1) draw_settings(w, h, x0, top);
     else if (g_page == 2 && g_news) draw_news(w, h, x0);
     else if (g_page == 3 && !g_busy) draw_pack(w, h, x0, top);
+    else if (g_page == 4) draw_music(w, h, x0, top);
     else draw_main(w, h, x0, top);
     /* the footer */
     g_rt->FillRectangle(D2D1::RectF(0, h - 48, w, h), brush(rgb(0x070506, 0.92f)));
@@ -1492,6 +1670,28 @@ static void click(int id) {
     case B_DONE: g_page = 0; break;
     case B_PACK: g_page = 3; break;
     case B_PACK_GO: g_page = 0; start_pack(); break;
+    case B_MUSIC: g_page = 4; break;
+    case B_MUSIC_FILES: {
+        static char names[32768]; names[0] = 0;
+        OPENFILENAMEA of = {sizeof of}; of.hwndOwner = g_wnd; of.lpstrFilter = "Audio files\0*.mp3;*.wav;*.flac;*.m4a;*.aac;*.ogg;*.aiff;*.wma\0All files\0*.*\0";
+        of.lpstrFile = names; of.nMaxFile = sizeof names; of.Flags = OFN_FILEMUSTEXIST | OFN_EXPLORER | OFN_ALLOWMULTISELECT | OFN_HIDEREADONLY;
+        if (GetOpenFileNameA(&of)) {
+            g_music_count = 0; char *p = names, dir[MAX_PATH];
+            if (!p[strlen(p) + 1]) music_collect(p, 0);
+            else { snprintf(dir, sizeof dir, "%s", p); p += strlen(p) + 1;
+                while (*p && g_music_count < 64) { char full[MAX_PATH]; snprintf(full, sizeof full, "%s\\%s", dir, p); music_collect(full, 0); p += strlen(p) + 1; }
+            }
+            g_music_status[0] = 0;
+        }
+        break;
+    }
+    case B_MUSIC_FOLDER: {
+        char path[MAX_PATH] = ""; BROWSEINFOA bi = {g_wnd}; bi.lpszTitle = "Choose a folder of audio files";
+        bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE; LPITEMIDLIST pidl = SHBrowseForFolderA(&bi);
+        if (pidl && SHGetPathFromIDListA(pidl, path)) { g_music_count = 0; music_collect(path, 1); g_music_status[0] = 0; }
+        if (pidl) CoTaskMemFree(pidl); break;
+    }
+    case B_MUSIC_GO: if (g_busy && g_job == 2) cancel_build(); else start_music_convert(); break;
     case B_TAB0:
     case B_TAB1: g_tab = id - B_TAB0; break;
     case B_DETAILS: g_details ^= 1; break;
@@ -1764,6 +1964,10 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         free(t);
         return 0;
     }
+    case WM_MUSIC_DONE:
+        InterlockedExchange(&g_busy, 0);
+        InvalidateRect(h, NULL, FALSE);
+        return 0;
     case WM_STEP:
     case WM_UPDATE: InvalidateRect(h, NULL, FALSE); return 0;
     case WM_DONE: /* lParam 1: Make 4x textures, which stays on the Ready page either way */
