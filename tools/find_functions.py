@@ -238,7 +238,8 @@ class Discoverer:
                         not ((after_ret or after_jmp or prologue) and v not in case_labels):
                     self.skipped_seeds += 1
                     continue
-                drain(collections.deque([(v, "imm_ptr" if v in self.imm_ptrs else "data_ptr")]))
+                tag = "forced" if v in forced else "imm_ptr" if v in self.imm_ptrs else "data_ptr"
+                drain(collections.deque([(v, tag)]))
         # pointer seeds that decode to garbage were just values that happened to look like code addresses
         return {va: f | {"source": self.functions[va]} for va, f in results.items()
                 if not (f["bad"] and self.functions[va] in ("data_ptr", "imm_ptr"))}
