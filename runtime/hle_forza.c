@@ -543,15 +543,15 @@ static uint32_t make_screen(X86Ctx *c, int screen) {
     for (int r = 0; r < g_nrows; r++)
         if (g_rows[r].kind == R_PAGE && g_rows[r].i == screen) title = MY_ID + 2 + 2 * r;
     uint32_t a[6] = {0, locstr(0, title), 0x4AC2E0 /* ico_main_options.xpr */, 0x4AC308 /* bkgd_OP_main.xpr */,
-                     locstr(1, 0), 0x4A41A0 /* "UIFullScreenMenu" */};
+                     locstr(1, 0), 0x4A41A8 /* "UIFullScreenMenu" (the World constructor passes this string) */};
     c->ecx = s;
     guest_call(c, 0x198960, 6, a);
     M32(s) = 0x4AC264, M32(s + 0x28) = 0x4AC1EC, M32(s + 0xE0) = 0x4AC1E4, M32(s + 0xE4) = 0x4AC1DC;
     M8(s + 0x2158) = 0;
     for (int r = 0; r < g_nrows; r++)
         if (g_rows[r].screen == screen) {
-            /* Icon 2 is the standard vertical options-list row. Icon 5 is a footer/action icon in World. */
-            uint32_t icon = 2;
+            /* the HUD/UI icon (5); an achievement not yet earned an empty one (0: the set has no tick) */
+            uint32_t icon = g_rows[r].kind == R_ACH && !achieve_has(g_rows[r].i) ? 0 : 5;
             uint32_t h = add_item(c, s, MY_ID + 2 + 2 * r, icon, row_chosen);
             g_holders[g_nholders % 256].holder = h, g_holders[g_nholders % 256].row = r, g_nholders++;
         }
