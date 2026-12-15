@@ -110,8 +110,10 @@ def run(cmd, env):
     exe = shutil.which(cmd[0], path=env.get("PATH") or env.get("Path"))
     if not exe:
         sys.exit(f"{cmd[0]} not found on the MSVC PATH")
-    r = subprocess.run([exe, *cmd[1:]], cwd=ROOT, env=env, capture_output=True, text=True)
-    lines = [l for l in (r.stdout + r.stderr).splitlines()
+    # MSVC tools can emit text in the active Windows code page, not UTF-8. Decode lossily so an
+    # unrepresentable diagnostic doesn't break the reader thread and leave stdout as None.
+    r = subprocess.run([exe, *cmd[1:]], cwd=ROOT, env=env, capture_output=True, encoding="mbcs", errors="replace")
+    lines = [l for l in ((r.stdout or "") + (r.stderr or "")).splitlines()
              if l.strip() and not l.strip().endswith(".c")]  # cl echoes every file name
     if lines:
         print("\n".join(lines))

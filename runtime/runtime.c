@@ -12,12 +12,12 @@ uint8_t *g_mem;
  * (o_) the hle_*.c wrappers call */
 static const FuncEntry *g_func_table;
 static uint32_t g_func_count;
-GuestFn o_000340C0, o_000597E0, o_00098230, o_000B0A50, o_0035B040, o_003A99B0, o_003ACF90, o_003BFCA0, o_003C2A52;
+GuestFn o_0002C410, o_000340C0, o_000597E0, o_00098230, o_000B0A50, o_0035B040, o_003A99B0, o_003ACF90, o_003BFCA0, o_003C2A52;
 
 /* after g_mem is reserved: the DLL gets it, the runtime its table and originals */
 void game_load(void) {
     static const struct { const char *name; GuestFn *fn; } origs[] = {
-        {"o_000340C0", &o_000340C0}, {"o_000597E0", &o_000597E0}, {"o_00098230", &o_00098230},
+        {"o_0002C410", &o_0002C410}, {"o_000340C0", &o_000340C0}, {"o_000597E0", &o_000597E0}, {"o_00098230", &o_00098230},
         {"o_000B0A50", &o_000B0A50}, {"o_0035B040", &o_0035B040}, {"o_003A99B0", &o_003A99B0},
         {"o_003ACF90", &o_003ACF90}, {"o_003BFCA0", &o_003BFCA0}, {"o_003C2A52", &o_003C2A52}};
     char path[MAX_PATH];

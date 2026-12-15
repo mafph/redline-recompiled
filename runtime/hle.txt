@@ -112,6 +112,7 @@ XInputSetState
 0x98230 ForzaScreenSwitch
 0x597E0 ForzaHumanControls
 0xB0A50 ForzaCarDrivers
+0x2C410 ForzaWheelSlip
 Lock2DSurface
 # Bink: cutscene upscaling (runtime/hle_bink.c)
 0x3ACF90 BinkCopyToBuffer

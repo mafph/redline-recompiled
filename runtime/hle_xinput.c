@@ -45,8 +45,11 @@ static struct {
     SDL_JoystickID id;
     Pad state;
     uint16_t rumble[2]; /* left (low frequency), right motor, as the guest last set them */
+    uint16_t trig_rumble[2]; /* slip intensity: brake and acceleration channels */
 } g_slot[4];
 static volatile LONG g_last_device = DEV_KEYBOARD;
+static int g_rumble = -1; /* RUMBLE STRENGTH: percent of controller rumble */
+static int g_trigger_enabled = -1, g_trigger_strength = -1;
 
 static int device_of(SDL_Gamepad *p) {
     switch (SDL_GetGamepadType(p)) {
@@ -84,6 +87,12 @@ static void read_gamepad(SDL_Gamepad *g, Pad *p) {
 static DWORD WINAPI sdl_thread(void *ready) {
     thread_name("input");
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1"); /* the window belongs to another thread */
+    /* Xbox trigger rumble is available through WGI on Windows. Keep SDL from opening the same Xbox pad through
+     * RAWINPUT, HIDAPI or XInput instead, where impulse-trigger rumble is unavailable without an extra driver. */
+    SDL_SetHint(SDL_HINT_JOYSTICK_WGI, "1");
+    SDL_SetHint(SDL_HINT_JOYSTICK_RAWINPUT, "0");
+    SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_XBOX_ONE, "0");
+    SDL_SetHint(SDL_HINT_XINPUT_ENABLED, "0");
     if (!SDL_Init(SDL_INIT_GAMEPAD)) {
         fprintf(stderr, "[input] SDL_Init failed: %s; keyboard only\n", SDL_GetError());
         SetEvent(ready);
@@ -91,7 +100,9 @@ static DWORD WINAPI sdl_thread(void *ready) {
     }
     SetEvent(ready);
     uint16_t sent[4][2] = {0};
+    uint16_t trig_sent[4][2] = {0};
     ULONGLONG resend[4] = {0};
+    ULONGLONG trig_resend[4] = {0};
     for (;;) {
         SDL_Event e;
         for (int wait = 4; SDL_WaitEventTimeout(&e, wait); wait = 0) {
@@ -102,6 +113,12 @@ static DWORD WINAPI sdl_thread(void *ready) {
                 if (i < 4 && (g_slot[i].pad = SDL_OpenGamepad(e.gdevice.which))) {
                     g_slot[i].id = e.gdevice.which;
                     fprintf(stderr, "[input] port %d: %s\n", i, SDL_GetGamepadName(g_slot[i].pad));
+                    if (getenv("TRIGGERTRACE")) {
+                        SDL_PropertiesID props = SDL_GetGamepadProperties(g_slot[i].pad);
+                        fprintf(stderr, "[trigger] port %d capability=%d path=%s\n", i,
+                                SDL_GetBooleanProperty(props, SDL_PROP_GAMEPAD_CAP_TRIGGER_RUMBLE_BOOLEAN, false),
+                                SDL_GetGamepadPath(g_slot[i].pad) ? SDL_GetGamepadPath(g_slot[i].pad) : "?");
+                    }
                 }
             } else if (e.type == SDL_EVENT_GAMEPAD_REMOVED) {
                 for (int i = 0; i < 4; i++)
@@ -126,6 +143,22 @@ static DWORD WINAPI sdl_thread(void *ready) {
             if (r[0] != sent[i][0] || r[1] != sent[i][1] || ((r[0] || r[1]) && now >= resend[i])) {
                 SDL_RumbleGamepad(g_slot[i].pad, r[0], r[1], 1000);
                 sent[i][0] = r[0], sent[i][1] = r[1], resend[i] = now + 500;
+            }
+            /* Pedals select the kind of slip; they do not set rumble strength. */
+            if (g_rumble < 0) g_rumble = cfg_get("RUMBLE", "rumble", 100);
+            if (g_trigger_enabled < 0) g_trigger_enabled = cfg_get("TRIGGERRUMBLE", "triggerrumble", 1) != 0;
+            if (g_trigger_strength < 0) g_trigger_strength = cfg_get("TRIGGERSTRENGTH", "triggerstrength", 75);
+            uint32_t lt = g_slot[i].state.analog[AN_LT], rt = g_slot[i].state.analog[AN_RT];
+            uint32_t left_value = (uint32_t)g_slot[i].trig_rumble[0] * (uint32_t)g_rumble * (uint32_t)g_trigger_strength / 10000u;
+            uint32_t right_value = (uint32_t)g_slot[i].trig_rumble[1] * (uint32_t)g_rumble * (uint32_t)g_trigger_strength / 10000u;
+            uint16_t left = g_trigger_enabled && lt >= 8 ? (uint16_t)(left_value > 65535u ? 65535u : left_value) : 0;
+            uint16_t right = g_trigger_enabled && rt >= 8 ? (uint16_t)(right_value > 65535u ? 65535u : right_value) : 0;
+            if (left != trig_sent[i][0] || right != trig_sent[i][1] || ((left || right) && now >= trig_resend[i])) {
+                bool ok = SDL_RumbleGamepadTriggers(g_slot[i].pad, left, right, 1000);
+                if (getenv("TRIGGERTRACE"))
+                    fprintf(stderr, "[trigger] port %d pedals brake=%u accel=%u send left=%u right=%u result=%d error=%s\n",
+                            i, lt, rt, left, right, ok, ok ? "" : SDL_GetError());
+                trig_sent[i][0] = left, trig_sent[i][1] = right, trig_resend[i] = now + 500;
             }
         }
         ReleaseSRWLockExclusive(&g_lock);
@@ -724,8 +757,35 @@ void hle_XInputGetState(X86Ctx *c) {
     ret(c, ERROR_SUCCESS, 2);
 }
 
-static int g_rumble = -1; /* RUMBLE STRENGTH: percent of the game's motor speeds */
 void input_set_rumble(int percent) { g_rumble = percent; }
+
+void input_set_trigger_rumble(int port, uint16_t brake_slip, uint16_t accel_slip) {
+    if (port < 0 || port >= 4) return;
+    AcquireSRWLockExclusive(&g_lock);
+    g_slot[port].trig_rumble[0] = brake_slip;
+    g_slot[port].trig_rumble[1] = accel_slip;
+    ReleaseSRWLockExclusive(&g_lock);
+}
+static uint8_t racing_action_value(const Pad *p, int in) {
+    switch (in) {
+    case IN_LT: return p->analog[AN_LT];
+    case IN_RT: return p->analog[AN_RT];
+    case IN_A: return p->analog[AN_A];
+    case IN_B: return p->analog[AN_B];
+    case IN_X: return p->analog[AN_X];
+    case IN_Y: return p->analog[AN_Y];
+    case IN_BLACK: return p->analog[AN_BLACK];
+    case IN_WHITE: return p->analog[AN_WHITE];
+    default: return 0;
+    }
+}
+
+void input_racing_actions(uint8_t *brake, uint8_t *accel, uint8_t *ebrake) {
+    const Pad *p = &g_last[0]; /* state after controller layout, custom bindings and keyboard */
+    if (brake) *brake = racing_action_value(p, driving_in(0, 1));
+    if (accel) *accel = racing_action_value(p, driving_in(0, 0));
+    if (ebrake) *ebrake = racing_action_value(p, driving_in(0, 4));
+}
 
 /* XInputSetState(hDevice, pFeedback): XINPUT_FEEDBACK_HEADER (dwStatus, hEvent, 58 reserved) then Rumble.
  * Handed to the SDL thread and completed at once; ERROR_IO_PENDING is what a queued request returns. */
