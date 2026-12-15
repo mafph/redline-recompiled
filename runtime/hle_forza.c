@@ -103,12 +103,105 @@ static uint32_t music_duration_ms(const char *path) {
     return result;
 }
 
+static int music_ext_supported(const char *name) {
+    const char *dot = strrchr(name, '.');
+    return dot && (!_stricmp(dot, ".wma") || !_stricmp(dot, ".mp3"));
+}
+
+/* Add one correctly escaped Windows argv element to the CreateProcess command line. */
+static int ffmpeg_arg(char *cmd, size_t cap, size_t *used, const char *arg) {
+    if (*used + 2 >= cap) return 0;
+    cmd[(*used)++] = '"';
+    size_t slashes = 0;
+    for (const char *p = arg;; p++) {
+        if (*p == '\\') { slashes++; continue; }
+        if (*p == '"') {
+            while (slashes) {
+                if (*used + 2 >= cap) return 0;
+                cmd[(*used)++] = '\\'; cmd[(*used)++] = '\\'; slashes--;
+            }
+            if (*used + 2 >= cap) return 0;
+            cmd[(*used)++] = '\\'; cmd[(*used)++] = '"';
+            continue;
+        }
+        if (!*p) {
+            while (slashes) {
+                if (*used + 2 >= cap) return 0;
+                cmd[(*used)++] = '\\'; cmd[(*used)++] = '\\'; slashes--;
+            }
+            break;
+        }
+        while (slashes) {
+            if (*used + 1 >= cap) return 0;
+            cmd[(*used)++] = '\\'; slashes--;
+        }
+        if (*used + 2 >= cap) return 0;
+        cmd[(*used)++] = *p;
+    }
+    if (*used + 3 >= cap) return 0;
+    cmd[(*used)++] = '"'; cmd[(*used)++] = ' '; cmd[*used] = 0;
+    return 1;
+}
+
+static int music_ffmpeg_path(char *out, size_t cap) {
+    char root[MAX_PATH], pattern[MAX_PATH];
+    /* The launcher starts Redline with its own build directory as the working directory. */
+    snprintf(root, sizeof root, "ffmpeg");
+    snprintf(pattern, sizeof pattern, "%s\\*", root);
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pattern, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.') continue;
+            snprintf(out, cap, "%s\\%s\\bin\\ffmpeg.exe", root, fd.cFileName);
+            if (GetFileAttributesA(out) != INVALID_FILE_ATTRIBUTES) { FindClose(h); return 1; }
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    }
+    snprintf(root, sizeof root, "%s\\..\\build\\ffmpeg", guest_path_root());
+    snprintf(pattern, sizeof pattern, "%s\\*", root);
+    h = FindFirstFileA(pattern, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.') continue;
+            snprintf(out, cap, "%s\\%s\\bin\\ffmpeg.exe", root, fd.cFileName);
+            if (GetFileAttributesA(out) != INVALID_FILE_ATTRIBUTES) { FindClose(h); return 1; }
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    }
+    snprintf(out, cap, "%s\\ffmpeg.exe", root);
+    if (GetFileAttributesA(out) != INVALID_FILE_ATTRIBUTES) return 1;
+    DWORD n = SearchPathA(NULL, "ffmpeg.exe", NULL, (DWORD)cap, out, NULL);
+    return n && n < cap;
+}
+
+static DWORD music_encode_xbox(const char *ffmpeg, const char *src, const char *dst) {
+    char cmd[MAX_PATH * 5] = {0};
+    size_t used = 0;
+    const char *args[] = {ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", src, "-map",
+                          "0:a:0", "-vn", "-c:a", "wmav2", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+                          "-f", "asf", dst};
+    for (size_t i = 0; i < sizeof args / sizeof args[0]; i++)
+        if (!ffmpeg_arg(cmd, sizeof cmd, &used, args[i])) return ERROR_INSUFFICIENT_BUFFER;
+    STARTUPINFOA si = {.cb = sizeof si, .dwFlags = STARTF_USESHOWWINDOW | STARTF_USESTDHANDLES, .wShowWindow = SW_HIDE,
+                       .hStdInput = GetStdHandle(STD_INPUT_HANDLE), .hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE),
+                       .hStdError = GetStdHandle(STD_ERROR_HANDLE)};
+    PROCESS_INFORMATION pi = {0};
+    if (!CreateProcessA(ffmpeg, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) return GetLastError();
+    CloseHandle(pi.hThread);
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD code = ERROR_GEN_FAILURE;
+    GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hProcess);
+    return code;
+}
+
 static void soundtrack_sync(void) {
     char dir[MAX_PATH];
     cfg_str("musicdir", dir, sizeof dir);
     if (!dir[0]) return;
     char pat[MAX_PATH];
-    snprintf(pat, sizeof pat, "%s\\*.wma", dir);
+    snprintf(pat, sizeof pat, "%s\\*", dir);
     WIN32_FIND_DATAA fd;
     HANDLE h = FindFirstFileA(pat, &fd);
     if (h == INVALID_HANDLE_VALUE) return;
@@ -116,7 +209,7 @@ static void soundtrack_sync(void) {
     MusicTrack tracks[STDB_MAX_SONGS];
     uint32_t n = 0;
     do {
-        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+        if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || !music_ext_supported(fd.cFileName)) continue;
         if (n == STDB_MAX_SONGS) break;
         strncpy(tracks[n].name, fd.cFileName, sizeof tracks[n].name - 1);
         tracks[n].name[sizeof tracks[n].name - 1] = 0;
@@ -125,6 +218,12 @@ static void soundtrack_sync(void) {
     FindClose(h);
     if (!n) return;
     qsort(tracks, n, sizeof tracks[0], music_track_compare);
+
+    char ffmpeg[MAX_PATH];
+    if (!music_ffmpeg_path(ffmpeg, sizeof ffmpeg)) {
+        fprintf(stderr, "[forza] custom soundtrack: ffmpeg not found in build\\ffmpeg; cannot convert MP3/WMA tracks\n");
+        return;
+    }
 
     char base[MAX_PATH], sub[MAX_PATH];
     snprintf(base, sizeof base, "%s\\..\\hdd", guest_path_root());
@@ -142,11 +241,11 @@ static void soundtrack_sync(void) {
     snprintf(tmp, sizeof tmp, "%s\\ST.DB.tmp", base);
 
     uint8_t header[STDB_BLOCK] = {0}, soundtrack[STDB_BLOCK] = {0};
-    uint32_t groups = (n + STDB_SONGS_PER_GROUP - 1) / STDB_SONGS_PER_GROUP;
     put_u32(header, 1);
     put_u32(header + 4, 1);
     put_u32(header + 8, 2);
     put_u32(header + 12, 1);
+    uint32_t groups = (n + STDB_SONGS_PER_GROUP - 1) / STDB_SONGS_PER_GROUP;
     put_u32(header + 0x19c, n + 1);
     put_u32(soundtrack, 0x00021371);
     put_u32(soundtrack + 4, 1);
@@ -179,29 +278,32 @@ static void soundtrack_sync(void) {
         put_u32(record + 4, 1);
         put_u32(record + 8, group);
         put_u32(soundtrack + 12 + group * 4, group);
+        snprintf(sub, sizeof sub, "%s\\%04u", base, group);
+        if (!CreateDirectoryA(sub, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) { ok = 0; break; }
         for (uint32_t slot = 0; slot < STDB_SONGS_PER_GROUP; slot++) {
             uint32_t index = group * STDB_SONGS_PER_GROUP + slot;
             if (index >= n) break;
             uint32_t id = index + 1;
-            snprintf(sub, sizeof sub, "%s\\%04u", base, group);
-            if (!CreateDirectoryA(sub, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) { ok = 0; break; }
-            char src[MAX_PATH], dst[MAX_PATH];
+            char src[MAX_PATH], dst[MAX_PATH], encoded[MAX_PATH];
             snprintf(src, sizeof src, "%s\\%s", dir, tracks[index].name);
             snprintf(dst, sizeof dst, "%s\\%08u.wma", sub, id);
-            DeleteFileA(dst);
-            if (!CreateHardLinkA(dst, src, NULL) && !CopyFileA(src, dst, FALSE)) { ok = 0; break; }
-
+            snprintf(encoded, sizeof encoded, "%s\\%08u.tmp.wma", sub, id);
+            DeleteFileA(encoded);
+            DWORD encode_error = music_encode_xbox(ffmpeg, src, encoded);
+            if (encode_error || !MoveFileExA(encoded, dst, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+                DWORD error = encode_error ? encode_error : GetLastError();
+                DeleteFileA(encoded);
+                fprintf(stderr, "[forza] custom soundtrack: ffmpeg could not encode %s as Xbox WMA v8 (error %lu)\n",
+                        src, (unsigned long)error);
+                ok = 0;
+                break;
+            }
             put_u32(record + 0x10 + slot * 4, id);
             uint32_t duration = music_duration_ms(src);
             put_u32(record + 0x28 + slot * 4, duration);
             if (UINT32_MAX - total_ms < duration) total_ms = UINT32_MAX;
             else total_ms += duration;
-            char title[MAX_PATH];
-            strncpy(title, tracks[index].name, sizeof title - 1);
-            title[sizeof title - 1] = 0;
-            char *dot = strrchr(title, '.');
-            if (dot) *dot = 0;
-            put_wstr(record + 0x40 + slot * 64, 32, title);
+            put_wstr(record + 0x40 + slot * 64, 32, tracks[index].name);
         }
         if (ok) ok = fwrite(record, 1, sizeof record, f) == sizeof record;
     }
@@ -214,7 +316,7 @@ static void soundtrack_sync(void) {
     MFShutdown();
     if (com == S_OK || com == S_FALSE) CoUninitialize();
     if (ok && MoveFileExA(tmp, db, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
-        fprintf(stderr, "[forza] custom soundtrack: %u .wma tracks in %u groups from %s\n", n, groups, dir);
+        fprintf(stderr, "[forza] custom soundtrack: %u WMA songs in one playlist (%u groups) from %s\n", n, groups, dir);
     } else {
         DeleteFileA(tmp);
         fprintf(stderr, "[forza] custom soundtrack: failed to write ST.DB for %s\n", dir);

@@ -120,8 +120,11 @@ static const char *const g_pack_step_names[] = {"Getting the texture tools", "Re
                                                 "Upscaling them 4x"};
 static const int g_pack_weight[] = {2, 8, 90}; /* percent of the whole: the upscaling is nearly all of it */
 #define PACK_STEPS 3
+#define MUSIC_STEPS 2
+static const char *const g_music_step_names[] = {"Downloading FFmpeg", "Starting Forza"};
 static volatile LONG g_sub_done, g_sub_total; /* the step's own progress ("progress: a/b" lines); total 0: none */
 static int g_pack_failed;                     /* the last Make 4x textures stopped (g_fail_line says why) */
+static int g_music_failed;                    /* FFmpeg could not be prepared for custom music */
 
 /* ---------------- the build ---------------- */
 
@@ -922,6 +925,68 @@ static void play(void) {
     if (log != INVALID_HANDLE_VALUE) CloseHandle(log);
 }
 
+static int has_custom_music(void) {
+    char folder[MAX_PATH], pattern[MAX_PATH];
+    GetPrivateProfileStringA("recomp", "musicdir", "", folder, sizeof folder, g_rini);
+    if (!folder[0]) return 0;
+    snprintf(pattern, sizeof pattern, "%s\\*", folder);
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pattern, &fd);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    int found = 0;
+    do {
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+        const char *dot = strrchr(fd.cFileName, '.');
+        if (dot && (!_stricmp(dot, ".mp3") || !_stricmp(dot, ".wma"))) { found = 1; break; }
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+    return found;
+}
+
+static int has_ffmpeg(void) {
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA("build\\ffmpeg\\*", &fd);
+    if (h == INVALID_HANDLE_VALUE) return exists("build\\ffmpeg\\ffmpeg.exe");
+    do {
+        if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.') continue;
+        char path[MAX_PATH];
+        snprintf(path, sizeof path, "build\\ffmpeg\\%s\\bin\\ffmpeg.exe", fd.cFileName);
+        if (exists(path)) { FindClose(h); return 1; }
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+    return exists("build\\ffmpeg\\ffmpeg.exe");
+}
+
+static DWORD WINAPI music_play_thread(void *arg) {
+    (void)arg;
+    step(0);
+    post_log("Preparing custom music: checking for FFmpeg.\r\n");
+    if (!has_ffmpeg()) {
+        post_log("FFmpeg is needed to convert the selected tracks to WMA. Downloading the LGPL Windows build...\r\n");
+        InterlockedExchange(&g_sub_done, 0), InterlockedExchange(&g_sub_total, 0);
+        if (run(PYTHON " tools\\fetch_ffmpeg.py")) {
+            if (!g_cancel) post_log("FFmpeg could not be downloaded or verified. See the log, then try Play again.\r\n");
+            PostMessageA(g_wnd, WM_DONE, 0, 2);
+            return 0;
+        }
+    }
+    if (!g_cancel) {
+        step(1);
+        post_log("FFmpeg is ready. Starting Forza.\r\n");
+        play();
+    }
+    PostMessageA(g_wnd, WM_DONE, !g_cancel, 2);
+    return 0;
+}
+
+static void start_play(void) {
+    if (!has_custom_music() || has_ffmpeg()) { play(); return; }
+    if (InterlockedCompareExchange(&g_busy, 1, 0)) return;
+    g_cancel = 0, g_step = 0, g_job = 2, g_music_failed = 0;
+    SetWindowTextA(g_log, "");
+    CloseHandle(CreateThread(NULL, 0, music_play_thread, NULL, 0, NULL));
+}
+
 static void open_path(const char *rel_or_abs, int select_file) {
     char p[MAX_PATH * 2];
     if (rel_or_abs[1] == ':') snprintf(p, sizeof p, "%s", rel_or_abs);
@@ -983,7 +1048,7 @@ static const Setting g_settings[] = { /* every row of the game's Recomp Settings
     {"enhaudio", "Enhanced audio", "Clearer sound, reverb, fuller bass and wider stereo.", 1, 2, {1, 0}, {"On", "Off"}, 1},
     {"speakers", "Speakers", "Auto plays the game's 5.1 mix on 5.1 and 7.1 speakers.", 0, 2, {0, 1}, {"Auto", "Stereo"},
      1},
-    {"musicdir", "Custom music", "Folder with .wma tracks for Xbox Custom Soundtracks.", 0, 0, {0}, {"None"}, 1},
+    {"musicdir", "Custom music", "Folder with MP3 or WMA tracks for Xbox Custom Soundtracks.", 0, 0, {0}, {"None"}, 1},
 };
 static int g_tab; /* the settings tab shown */
 #define NSETTINGS (int)(sizeof g_settings / sizeof g_settings[0])
@@ -1221,16 +1286,22 @@ static void settings_summary(char *out, size_t n) {
 static void draw_main(float w, float h, float x0, float top) {
     float cw = w - x0 * 2 > 620 ? 620 : w - x0 * 2;
     if (g_busy) {
-        int pack = g_job == 1, s = g_step, steps = pack ? PACK_STEPS : STEPS;
-        text(pack ? "Making the 4x textures\xE2\x80\xA6" : "Building\xE2\x80\xA6", g_f_head, D2D1::RectF(x0, top, x0 + 900, top + 64), C_TEXT);
+        int pack = g_job == 1, music = g_job == 2, s = g_step, steps = pack ? PACK_STEPS : (music ? MUSIC_STEPS : STEPS);
+        text(pack ? "Making the 4x textures\xE2\x80\xA6" : (music ? "Preparing custom music\xE2\x80\xA6" : "Building\xE2\x80\xA6"),
+             g_f_head, D2D1::RectF(x0, top, x0 + 900, top + 64), C_TEXT);
         text(pack ? "An hour or more on a fast graphics card. Cancel stops it; it picks up where it stopped next time."
-                  : "The first build takes about ten minutes; later ones only redo what changed.",
+                  : (music ? "FFmpeg is downloaded once when custom music needs it, then Forza starts." :
+                     "The first build takes about ten minutes; later ones only redo what changed."),
              g_f_sub, D2D1::RectF(x0, top + 66, x0 + 1000, top + 96), C_MUTED);
         D2D1_RECT_F card = D2D1::RectF(x0, top + 124, x0 + cw, top + 124 + 150);
         rounded(card, 14, rgb(0xFFFFFF, 0.045f), rgb(0xFFFFFF, 0.08f));
         char pct[16], what[256], detail[96];
         float frac; /* of the whole */
-        if (pack) { /* weighted, with the step's own progress */
+        if (music) {
+            frac = g_step ? 0.95f : (g_sub_total ? 0.9f * (float)g_sub_done / g_sub_total : 0.02f);
+            snprintf(pct, sizeof pct, "%d%%", (int)(frac * 100));
+        }
+        else if (pack) { /* weighted, with the step's own progress */
             float in = g_sub_total ? (float)g_sub_done / g_sub_total : 0;
             int before = 0;
             for (int i = 0; i < s; i++) before += g_pack_weight[i];
@@ -1238,7 +1309,8 @@ static void draw_main(float w, float h, float x0, float top) {
             snprintf(pct, sizeof pct, "%d%%", (int)(frac * 100));
         } else frac = (s + 0.5f) / STEPS, snprintf(pct, sizeof pct, "%d%%", s * 100 / STEPS);
         get_detail(detail, sizeof detail);
-        snprintf(what, sizeof what, "%s%s%s  (step %d of %d)", pack ? g_pack_step_names[s] : g_step_names[s],
+        const char *step_name = music ? g_music_step_names[s] : (pack ? g_pack_step_names[s] : g_step_names[s]);
+        snprintf(what, sizeof what, "%s%s%s  (step %d of %d)", step_name,
                  detail[0] ? ": " : "", detail, s + 1, steps);
         text(pct, g_f_pct, D2D1::RectF(card.left + 24, card.top + 16, card.left + 200, card.top + 66), C_TEXT);
         text(what, g_f_body, D2D1::RectF(card.left + 24, card.top + 68, card.right - 24, card.top + 92), C_MUTED);
@@ -1280,6 +1352,11 @@ static void draw_main(float w, float h, float x0, float top) {
                                  D2D1::RectF(x0 + 422, top + 132, x0 + 642, top + 196), 1);
         if (g_pack_failed) { /* why the last Make 4x textures stopped, over the game's path; the log under it */
             text(g_fail_line, g_f_small, D2D1::RectF(x0, top + 100, w - x0, top + 124), C_AMBER);
+            button(B_DETAILS, g_details ? "Hide details" : "Show details", D2D1::RectF(x0 + 658, top + 150, x0 + 778, top + 178), 2);
+        }
+        if (g_music_failed) {
+            text("FFmpeg could not be prepared. Check the log and try Play again.", g_f_small,
+                 D2D1::RectF(x0, top + 100, w - x0, top + 124), C_AMBER);
             button(B_DETAILS, g_details ? "Hide details" : "Show details", D2D1::RectF(x0 + 658, top + 150, x0 + 778, top + 178), 2);
         }
         char src[MAX_PATH + 32];
@@ -1464,8 +1541,8 @@ static void place_log(void) {
     RECT cr;
     GetClientRect(g_wnd, &cr);
     float s = g_dpi / 96, w = cr.right / s, h = cr.bottom / s, x0 = w > 1000 ? 72.0f : 40.0f;
-    float top = (h * 0.24f < 150 ? 150 : h * 0.24f) + (g_busy ? 124 + 150 + 16 : g_pack_failed && !g_failed ? 250 : 190);
-    int show = g_details && g_page == 0 && (g_busy || g_failed || g_pack_failed) && h - 64 - top > 60;
+    float top = (h * 0.24f < 150 ? 150 : h * 0.24f) + (g_busy ? 124 + 150 + 16 : (g_pack_failed || g_music_failed) && !g_failed ? 250 : 190);
+    int show = g_details && g_page == 0 && (g_busy || g_failed || g_pack_failed || g_music_failed) && h - 64 - top > 60;
     SetWindowPos(g_log, NULL, (int)(x0 * s), (int)(top * s), (int)((w - 2 * x0) * s), (int)((h - 64 - top) * s),
                  SWP_NOZORDER | (show ? SWP_SHOWWINDOW : SWP_HIDEWINDOW));
 }
@@ -1487,7 +1564,7 @@ static void click(int id) {
     case B_CHANGE: g_failed = 0; g_source[0] = 0; check_source(); break;
     case B_BUILD:
     case B_REBUILD: g_page = 0; start_build(); break;
-    case B_PLAY: play(); break;
+    case B_PLAY: start_play(); break;
     case B_SETTINGS: g_page = 1; break;
     case B_DONE: g_page = 0; break;
     case B_PACK: g_page = 3; break;
@@ -1535,7 +1612,7 @@ static void click(int id) {
             if (g_settings[idx].n == 0) {
                 char path[MAX_PATH] = {0};
                 BROWSEINFOA bi = {g_wnd};
-                bi.lpszTitle = "Select folder with .wma tracks for Custom Soundtracks";
+                bi.lpszTitle = "Select folder with MP3 or WMA tracks for Custom Soundtracks";
                 bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
                 LPITEMIDLIST pidl = SHBrowseForFolderA(&bi);
                 if (pidl && SHGetPathFromIDListA(pidl, path))
@@ -1766,11 +1843,12 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     }
     case WM_STEP:
     case WM_UPDATE: InvalidateRect(h, NULL, FALSE); return 0;
-    case WM_DONE: /* lParam 1: Make 4x textures, which stays on the Ready page either way */
+    case WM_DONE: /* lParam 1: texture pack, 2: prepare custom music */
         InterlockedExchange(&g_busy, 0);
-        if (lp) g_pack_failed = !wp && !g_cancel, g_details = g_pack_failed;
+        if (lp == 2) g_music_failed = !wp && !g_cancel, g_details = g_music_failed;
+        else if (lp == 1) g_pack_failed = !wp && !g_cancel, g_details = g_pack_failed;
         else g_failed = !wp && !g_cancel;
-        if (g_failed) g_details = 1;
+        if (lp != 2 && g_failed) g_details = 1;
         if (wp) FlashWindow(h, TRUE);
         place_log();
         InvalidateRect(h, NULL, FALSE);
@@ -1781,8 +1859,10 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         SetBkColor((HDC)wp, RGB(0x10, 0x0C, 0x0D));
         return (LRESULT)g_log_brush;
     case WM_CLOSE:
-        if (g_busy && MessageBoxA(h, g_job ? "The 4x textures are being made (it picks up where it stopped next time). Close anyway?"
-                                           : "A build is running. Close anyway?", RECOMP_NAME, MB_YESNO | MB_ICONQUESTION) != IDYES)
+        if (g_busy && MessageBoxA(h, g_job == 1 ? "The 4x textures are being made (it picks up where it stopped next time). Close anyway?"
+                                                : (g_job == 2 ? "FFmpeg is being downloaded for custom music. Close anyway?"
+                                                               : "A build is running. Close anyway?"),
+                                  RECOMP_NAME, MB_YESNO | MB_ICONQUESTION) != IDYES)
             return 0;
         cancel_build();
         break;
