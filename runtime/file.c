@@ -105,6 +105,9 @@ static void mod_walk(const char *dir, const char *rel, int mod, int *cap) {
         snprintf(subrel, sizeof subrel, "%s\\%s", rel, fd.cFileName);
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) mod_walk(sub, subrel, mod, cap);
         else {
+            size_t flen = strlen(fd.cFileName);
+            if (flen >= 4 && !_stricmp(fd.cFileName + flen - 4, ".bkg")) continue;
+            if (!rel[0] && !_stricmp(fd.cFileName, "README.md")) continue;
             if (g_nmodfiles == *cap) g_modfiles = realloc(g_modfiles, (*cap = *cap ? *cap * 2 : 256) * sizeof *g_modfiles);
             g_modfiles[g_nmodfiles++] = (ModFile){_strdup(subrel), _strdup(sub), mod};
         }
@@ -712,12 +715,24 @@ static uint32_t k_NtQueryDirectoryFile(X86Ctx *c, const uint32_t *a) {
     }
     uint32_t out = a[5], name_len = (uint32_t)strlen(fd.cFileName);
     if (0x40 + name_len > a[6]) return STATUS_INVALID_PARAMETER;
-    memset(g_mem + out, 0, 0x40);
-    put_time(out + 0x08, fd.ftCreationTime);
-    put_time(out + 0x10, fd.ftLastAccessTime);
-    put_time(out + 0x18, fd.ftLastWriteTime);
-    put_time(out + 0x20, fd.ftLastWriteTime);
+    FILETIME ft_c = fd.ftCreationTime, ft_a = fd.ftLastAccessTime, ft_w = fd.ftLastWriteTime;
     uint64_t size = ((uint64_t)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
+    if (partition_of(f) < 0 && !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        char cguest[GPATH], chost[MAX_PATH];
+        snprintf(cguest, sizeof cguest, "%s\\%s", f->guest, fd.cFileName);
+        WIN32_FILE_ATTRIBUTE_DATA ad;
+        if (host_path(cguest, chost) && GetFileAttributesExA(chost, GetFileExInfoStandard, &ad)) {
+            ft_c = ad.ftCreationTime;
+            ft_a = ad.ftLastAccessTime;
+            ft_w = ad.ftLastWriteTime;
+            size = ((uint64_t)ad.nFileSizeHigh << 32) | ad.nFileSizeLow;
+        }
+    }
+    memset(g_mem + out, 0, 0x40);
+    put_time(out + 0x08, ft_c);
+    put_time(out + 0x10, ft_a);
+    put_time(out + 0x18, ft_w);
+    put_time(out + 0x20, ft_w);
     M64(out + 0x28) = size;
     M64(out + 0x30) = (size + 4095) & ~4095ull;
     M32(out + 0x38) = fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
@@ -827,6 +842,114 @@ static uint32_t k_NtQuerySymbolicLinkObject(X86Ctx *c, const uint32_t *a) {
     M16(a[1]) = len;
     if (a[2]) M32(a[2]) = len;
     return STATUS_SUCCESS;
+}
+
+void mods_bkgdinst(void) {
+    mods_init();
+    if (!g_nmodfiles || M32(0x10000u) != 0x48454258u /* "XBEH" */) return;
+    uint32_t base = M32(0x10104u), nsec = M32(0x1011Cu), sechdr = M32(0x10120u);
+    if (!base || nsec > 128) return;
+    uint32_t sh = 0;
+    for (uint32_t i = 0; i < nsec; i++) {
+        uint32_t s = sechdr + i * 0x38u;
+        uint32_t sname_va = M32(s + 20);
+        if (sname_va >= base && !strcmp((const char *)(g_mem + sname_va), "BKGDINST")) {
+            sh = s;
+            break;
+        }
+    }
+    if (!sh) return;
+    uint8_t *old = g_mem + M32(sh + 4);
+    uint32_t old_vsize = M32(sh + 8);
+    if (old_vsize < 20) return;
+    uint32_t ver = *(uint32_t *)(old + 0), total = *(uint32_t *)(old + 4);
+    uint32_t nfiles = *(uint32_t *)(old + 8), nchunks = *(uint32_t *)(old + 12), strsize = *(uint32_t *)(old + 16);
+    if (ver != 1 || nfiles > 256 || nchunks > 65536 || total > old_vsize ||
+        20 + 20 * nfiles + 28 * nchunks + strsize != total)
+        return;
+
+    const char *strs = (const char *)(old + 20 + 20 * nfiles + 28 * nchunks);
+    const uint8_t *old_chunks = old + 20 + 20 * nfiles;
+    uint8_t **rep_chunks = calloc(nfiles, sizeof(uint8_t *));
+    uint32_t *rep_cn = calloc(nfiles, sizeof(uint32_t));
+    uint32_t *rep_last = calloc(nfiles, sizeof(uint32_t));
+    int any = 0;
+
+    for (uint32_t i = 0; i < nfiles; i++) {
+        const uint32_t *fe = (const uint32_t *)(old + 20 + 20 * i);
+        const char *src = strs + fe[0];
+        if (!starts_with_i(src, "D:\\")) continue;
+        const char *mhost = mod_file(src + 2);
+        if (!mhost) continue;
+        char bkg_path[MAX_PATH];
+        snprintf(bkg_path, sizeof bkg_path, "%s.bkg", mhost);
+        FILE *fp = fopen(bkg_path, "rb");
+        if (!fp) {
+            fprintf(stderr, "[mods] warning: %s has no .bkg manifest\n", mhost);
+            continue;
+        }
+        uint32_t hdr[3] = {0};
+        if (fread(hdr, 4, 3, fp) == 3 && hdr[0] == 0x31474B42u /* "BKG1" */ &&
+            hdr[1] >= 1 && hdr[1] <= 4096 && hdr[2] >= 1 && hdr[2] <= 0x400000u) {
+            uint32_t cn = hdr[1], last_ulen = hdr[2];
+            uint8_t *cb = malloc((size_t)cn * 28);
+            if (cb && fread(cb, 28, cn, fp) == cn && fgetc(fp) == EOF) {
+                rep_chunks[i] = cb;
+                rep_cn[i] = cn;
+                rep_last[i] = last_ulen;
+                any = 1;
+                fprintf(stderr, "[mods] BKGDINST updated for %s (%u chunks, last %u B)\n", src, cn, last_ulen);
+            } else {
+                free(cb);
+            }
+        }
+        fclose(fp);
+    }
+
+    if (any) {
+        uint32_t new_nchunks = 0;
+        for (uint32_t i = 0; i < nfiles; i++) {
+            const uint32_t *fe = (const uint32_t *)(old + 20 + 20 * i);
+            new_nchunks += rep_chunks[i] ? rep_cn[i] : fe[3];
+        }
+        uint32_t new_total = 20 + 20 * nfiles + 28 * new_nchunks + strsize;
+        uint8_t *buf = malloc(new_total);
+        if (buf) {
+            uint32_t *nh = (uint32_t *)buf;
+            nh[0] = ver; nh[1] = new_total; nh[2] = nfiles; nh[3] = new_nchunks; nh[4] = strsize;
+            uint32_t c_idx = 0;
+            uint8_t *c_dst = buf + 20 + 20 * nfiles;
+            for (uint32_t i = 0; i < nfiles; i++) {
+                const uint32_t *ofe = (const uint32_t *)(old + 20 + 20 * i);
+                uint32_t *nfe = (uint32_t *)(buf + 20 + 20 * i);
+                uint32_t cn = rep_chunks[i] ? rep_cn[i] : ofe[3];
+                nfe[0] = ofe[0];
+                nfe[1] = ofe[1];
+                nfe[2] = c_idx;
+                nfe[3] = cn;
+                nfe[4] = rep_chunks[i] ? rep_last[i] : ofe[4];
+                const uint8_t *c_src = rep_chunks[i] ? rep_chunks[i] : old_chunks + 28 * ofe[2];
+                memcpy(c_dst + 28 * c_idx, c_src, 28 * cn);
+                c_idx += cn;
+            }
+            memcpy(buf + 20 + 20 * nfiles + 28 * new_nchunks, strs, strsize);
+            if (new_total <= old_vsize) {
+                memcpy(old, buf, new_total);
+                M32(sh + 8) = new_total;
+            } else {
+                uint32_t nva = kernel_alloc(new_total);
+                memcpy(g_mem + nva, buf, new_total);
+                M32(sh + 4) = nva;
+                M32(sh + 8) = new_total;
+            }
+            free(buf);
+        }
+    }
+
+    for (uint32_t i = 0; i < nfiles; i++) free(rep_chunks[i]);
+    free(rep_chunks);
+    free(rep_cn);
+    free(rep_last);
 }
 
 #define K(name) {#name, k_##name}
