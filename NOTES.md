@@ -15,7 +15,8 @@
 - `README.md` — for players: what they need, install, controls, settings, the optional packs, credits
 - `tools/package.py` — the release zip (`dist/RedlineRecompiled-<version>.zip`: git archive HEAD + the launcher;
   fails if the author's address or the home folder path is in any file)
-- `runtime/hle.txt` — guest functions replaced by host code (`hle_<Name>` in `runtime/hle_*.c`)
+- `runtime/forza_addresses.h` — USA Rev 1 and World guest address profiles, selected by exact XBE SHA-1
+- `runtime/profiles/<edition>/hle.txt` — HLE entry points for that edition; entries refer to named address macros
 - `runtime/` — host side: `main.c` loader, `kernel.c` kernel HLE + dispatch, `thread.c` threads/sync/DPCs/timers,
   `file.c` file system, `runtime.c` indirect dispatch, `x86.h` CPU state + helpers
 - Never commit (copyrighted or generated): `game/`, `analysis/`, `recomp/`, `build/`, `hdd/`, the ISO/7z
@@ -45,15 +46,15 @@ Plain XISO (no video partition), 1234 files, 3.57 GB.
 Pipeline:
 ```
 python tools/xiso_extract.py <iso> game
-python tools/find_functions.py game/Forza.xbe analysis/Forza.functions.json
+python tools/find_functions.py game/Forza.xbe analysis/<edition>/Forza.functions.json
 python tools/oovpa_pp.py
-python tools/find_symbols.py game/Forza.xbe build/oovpa third_party/nxdk/xboxkrnl.exe.def analysis/Forza.symbols.json
-python tools/lift.py game/Forza.xbe analysis/Forza.functions.json recomp --hle runtime/hle.txt --symbols analysis/Forza.symbols.json
-python tools/build.py      (Visual Studio, first build ~2 min, then incremental; --zig: the players' build, ~1.5 min)
+python tools/find_symbols.py game/Forza.xbe build/oovpa third_party/nxdk/xboxkrnl.exe.def analysis/<edition>/Forza.symbols.json
+python tools/lift.py game/Forza.xbe analysis/<edition>/Forza.functions.json recomp --symbols analysis/<edition>/Forza.symbols.json
+python tools/build.py --profile <usa|world>      (the launcher detects and passes this automatically)
 build\forza.exe game       (KTRACE=1 traces every kernel call; KWATCH=<hex addr> reports writes to a dword)
 ```
 
-HLE (host replacements): a function listed in `runtime/hle.txt` is lifted as a thunk `f_X -> hle_<Name>(c)`; the
+HLE (host replacements): a function listed in the selected edition's profile file is lifted as a thunk `f_X -> hle_<Name>(c)`; the
 original lifted body stays available as `o_X` so host code can wrap it. Host functions read stack args at
 `[esp+4..]` and must pop them like the guest callee (stdcall/thiscall `ret n`).
 
