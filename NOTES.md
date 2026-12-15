@@ -1534,10 +1534,11 @@ Not for 0.1: Xbox Live (never), System Link, DES.
 
 ## Custom soundtrack (work in progress)
 
-The launcher's `Custom music` setting stores a source folder in `build/recomp.ini`. On Play, if that folder contains
-`.mp3` or `.wma` files and FFmpeg is not already present, the launcher downloads the LGPL shared Windows build and
-verifies its checksum before extracting it under `build/ffmpeg`. At startup, `soundtrack_sync` sorts the source tracks
-by filename, converts each to its own Xbox dashboard WMA v8 file (44.1 kHz stereo, 128 kb/s) under
+The launcher's `Custom music` setting opens a submenu to select multiple `.mp3` or `.wma` songs and convert them
+together. If needed, that menu downloads the LGPL shared Windows FFmpeg build and verifies its checksum before
+extracting it under `build/ffmpeg`; game startup never downloads it. The converter keeps each selected song as its own
+Xbox dashboard WMA v8 file (44.1 kHz stereo, 128 kb/s). At startup, `soundtrack_sync` sorts those files by filename,
+copies them under
 `hdd/Partition1/TDATA/fffe0000/music`, and generates `ST.DB` with one soundtrack and multiple song entries. Song groups
 contain six tracks, allowing Forza's skip control to advance between songs while showing one playlist. The source files
 are never renamed or modified. Media Foundation reads each source track's duration for the database; the database is

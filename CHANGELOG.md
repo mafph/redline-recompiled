@@ -14,10 +14,10 @@
 ## Unreleased
 
 ### New
-- Custom music: choose a folder in the launcher's Settings with `.mp3` or `.wma` tracks. Redline converts each sorted
-  track to its own Xbox WMA v8 file (44.1 kHz stereo, 128 kb/s) and lists them as separate songs under one soundtrack,
-  so Forza can skip between them. The LGPL FFmpeg build downloads on the first Play with custom music. Source files
-  stay untouched.
+- Custom music: open Custom music in the launcher's Settings, select multiple `.mp3` or `.wma` songs, then convert
+  them together. The launcher downloads the LGPL FFmpeg build here when needed and writes one Xbox WMA v8 file per
+  song (44.1 kHz stereo, 128 kb/s), listed separately under one soundtrack so Forza can skip between them. Source
+  files stay untouched; the game does not need to download FFmpeg at startup.
 
 ## 0.3.0 Alpha (2026-11-12)
 

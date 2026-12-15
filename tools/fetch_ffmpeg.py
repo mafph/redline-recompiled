@@ -2,6 +2,7 @@
 import hashlib
 import os
 import shutil
+import subprocess
 import sys
 import urllib.request
 import zipfile
@@ -21,19 +22,37 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def download(url, path, total_mb=None):
+def download(url, path, total_mb=None, show_progress=True):
     request = urllib.request.Request(url, headers={"User-Agent": "Redline-Recompiled"})
-    with urllib.request.urlopen(request, timeout=60) as response, open(path, "wb") as output:
-        length = int(response.headers.get("Content-Length", "0"))
-        expected = max(1, (length + (1 << 20) - 1) // (1 << 20)) if length else (total_mb or 1)
-        received = 0
-        while True:
-            block = response.read(1024 * 1024)
-            if not block:
-                break
-            output.write(block)
-            received += len(block)
-            print("progress: {}/{} MB".format(min(received >> 20, expected), expected), flush=True)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response, open(path, "wb") as output:
+            length = int(response.headers.get("Content-Length", "0"))
+            expected = max(1, (length + (1 << 20) - 1) // (1 << 20)) if length else (total_mb or 1)
+            received = 0
+            while True:
+                block = response.read(1024 * 1024)
+                if not block:
+                    break
+                output.write(block)
+                received += len(block)
+                if show_progress:
+                    print("progress: {}/{} MB".format(min(received >> 20, expected), expected), flush=True)
+    except Exception:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        system_root = os.environ.get("SystemRoot", r"C:\Windows")
+        curl = os.path.join(system_root, "System32", "curl.exe")
+        if not os.path.isfile(curl):
+            raise RuntimeError("HTTPS download failed and Windows curl.exe is unavailable.")
+        result = subprocess.run([curl, "-fsSL", "--retry", "2", "--ssl-no-revoke", "-o", path, url],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if result.returncode:
+            raise RuntimeError("Windows curl could not download the file: {}".format(result.stderr[-1200:]))
+        if show_progress:
+            size_mb = max(1, (os.path.getsize(path) + (1 << 20) - 1) // (1 << 20))
+            print("progress: {}/{} MB".format(size_mb, size_mb), flush=True)
 
 
 def main():
@@ -52,7 +71,7 @@ def main():
     staging = os.path.join(ROOT, "build", "ffmpeg-extracting")
     try:
         print("Downloading the FFmpeg checksum manifest...", flush=True)
-        download(BASE + "/checksums.sha256", manifest)
+        download(BASE + "/checksums.sha256", manifest, show_progress=False)
         if sha256(manifest) != MANIFEST_SHA256:
             raise RuntimeError("The FFmpeg checksum manifest failed verification.")
         with open(manifest, "r", encoding="utf-8") as source:

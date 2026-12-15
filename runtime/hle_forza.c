@@ -208,20 +208,22 @@ static void soundtrack_sync(void) {
 
     MusicTrack tracks[STDB_MAX_SONGS];
     uint32_t n = 0;
+    int needs_ffmpeg = 0;
     do {
         if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || !music_ext_supported(fd.cFileName)) continue;
         if (n == STDB_MAX_SONGS) break;
         strncpy(tracks[n].name, fd.cFileName, sizeof tracks[n].name - 1);
         tracks[n].name[sizeof tracks[n].name - 1] = 0;
+        if (_stricmp(strrchr(fd.cFileName, '.'), ".wma")) needs_ffmpeg = 1;
         n++;
     } while (FindNextFileA(h, &fd));
     FindClose(h);
     if (!n) return;
     qsort(tracks, n, sizeof tracks[0], music_track_compare);
 
-    char ffmpeg[MAX_PATH];
-    if (!music_ffmpeg_path(ffmpeg, sizeof ffmpeg)) {
-        fprintf(stderr, "[forza] custom soundtrack: ffmpeg not found in build\\ffmpeg; cannot convert MP3/WMA tracks\n");
+    char ffmpeg[MAX_PATH] = {0};
+    if (needs_ffmpeg && !music_ffmpeg_path(ffmpeg, sizeof ffmpeg)) {
+        fprintf(stderr, "[forza] custom soundtrack: ffmpeg not found in build\\ffmpeg; cannot convert MP3 tracks\n");
         return;
     }
 
@@ -289,11 +291,13 @@ static void soundtrack_sync(void) {
             snprintf(dst, sizeof dst, "%s\\%08u.wma", sub, id);
             snprintf(encoded, sizeof encoded, "%s\\%08u.tmp.wma", sub, id);
             DeleteFileA(encoded);
-            DWORD encode_error = music_encode_xbox(ffmpeg, src, encoded);
+            int is_wma = !_stricmp(strrchr(src, '.'), ".wma");
+            DWORD encode_error = is_wma ? (CopyFileA(src, encoded, FALSE) ? ERROR_SUCCESS : GetLastError())
+                                        : music_encode_xbox(ffmpeg, src, encoded);
             if (encode_error || !MoveFileExA(encoded, dst, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
                 DWORD error = encode_error ? encode_error : GetLastError();
                 DeleteFileA(encoded);
-                fprintf(stderr, "[forza] custom soundtrack: ffmpeg could not encode %s as Xbox WMA v8 (error %lu)\n",
+                fprintf(stderr, "[forza] custom soundtrack: could not prepare %s as Xbox WMA v8 (error %lu)\n",
                         src, (unsigned long)error);
                 ok = 0;
                 break;
