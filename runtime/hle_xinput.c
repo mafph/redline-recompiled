@@ -228,11 +228,12 @@ static const Binding g_bind[] = {
 #define NBIND (int)(sizeof g_bind / sizeof g_bind[0])
 
 /* The driving keys press what the game's controller layout (Options > Controller Options) has for their action, so
- * E-BRAKE, GEAR UP and the rest do that in every layout; g_bind's are the Default Layout's. The game keeps a record
- * per controller at 0x51C0D4 + 12 * n {?, layout, vibration}; the keyboard is controller 1. Its 7 layouts, as their
+ * E-BRAKE, GEAR UP and the rest do that in every layout; g_bind's are the Default Layout's. The World game keeps a
+ * record per controller at 0x51BB34 + 12 * n {?, layout, vibration} (USA: 0x51C0D4); the keyboard is controller 1.
+ * Its 7 layouts, as their
  * diagrams show them: Default, Shift on Triggers, Accel on Thumbstick, Shift on Thumbstick, Shift on A/B Buttons,
  * MadCatz Wheel, Speedster Wheel. */
-#define LAYOUT 0x51C0D8u
+#define LAYOUT 0x51BB38u /* World: USA 0x51C0D8; per-controller layout field */
 static const uint8_t g_layout_bind[] = {0, 1, 4, 5, 6, 8, 9}; /* accelerate, brake, e-brake, gear up, gear down,
                                                                  * look left, look right */
 static const uint8_t g_layout[7][7] = {
