@@ -23,7 +23,7 @@ static void ret(X86Ctx *c, uint32_t value, int n) {
     c->esp += 4 + 4 * n;
 }
 
-#define DEVICE_TYPE_GAMEPAD 0x47D53Cu /* &XDEVICE_TYPE_GAMEPAD in this XBE: the only type XInputOpen gets */
+#define DEVICE_TYPE_GAMEPAD 0x47CFBCu /* World XBE's relocated &XDEVICE_TYPE_GAMEPAD (USA: 0x47D53C) */
 #define HANDLE_BASE 0xC0DE0000u        /* XInputOpen handle = HANDLE_BASE | port */
 #define ERROR_DEVICE_NOT_CONNECTED_ 1167
 
@@ -689,6 +689,7 @@ void hle_XInitDevices(X86Ctx *c) {
 
 /* XGetDevices(DeviceType): bitmask of ports with that device */
 void hle_XGetDevices(X86Ctx *c) {
+    if (ktrace_input()) fprintf(stderr, "[xinput] XGetDevices type=%08X expected=%08X\n", ARG(0), DEVICE_TYPE_GAMEPAD);
     uint32_t mask = ARG(0) == DEVICE_TYPE_GAMEPAD ? (g_reported = connected_ports()) : 0;
     ret(c, mask, 1);
 }
@@ -709,7 +710,7 @@ void hle_XGetDeviceChanges(X86Ctx *c) {
 void hle_XInputOpen(X86Ctx *c) {
     uint32_t port = ARG(1);
     int ok = ARG(0) == DEVICE_TYPE_GAMEPAD && port < 4 && (connected_ports() >> port & 1);
-    if (ktrace() || ktrace_input()) fprintf(stderr, "[xinput] XInputOpen port %u -> %s\n", port, ok ? "ok" : "none");
+    if (ktrace() || ktrace_input()) fprintf(stderr, "[xinput] XInputOpen type=%08X port %u -> %s\n", ARG(0), port, ok ? "ok" : "none");
     ret(c, ok ? HANDLE_BASE | port : 0, 4);
 }
 
