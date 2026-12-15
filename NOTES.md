@@ -1531,3 +1531,16 @@ Not for 0.1: Xbox Live (never), System Link, DES.
 2. **Input**: replace XPP's XInitDevices / XGetDevices / XInputOpen / XInputGetState with host input; then drop
    the zeroed-USB shortcut.
 3. **Audio**: DSOUND/XACT at the API level; Bink via a host decoder.
+
+## Custom soundtrack (work in progress)
+
+The launcher's `Custom music` setting stores a source folder in `build/recomp.ini`. At startup, `soundtrack_sync`
+copies `.wma` tracks into the emulated Xbox HDD under `hdd/Partition1/TDATA/fffe0000/music` and generates `ST.DB`.
+The source files are never renamed or modified. Tracks are sorted by filename and receive decimal, zero-padded song
+IDs. Groups contain six songs; the soundtrack table reserves 100 records before the group table, and the database
+is replaced atomically only after writing succeeds. Media Foundation reads each WMA duration for the database.
+
+The format layout and magics follow [the Xbox Soundtrack Format notes](https://gist.github.com/root670/4166bcfc1586b2247ebd87e499e9a861),
+including the observed 0xCA00 start for the song-group table and its zero-based group indexes. The first generated
+soundtrack is stored in folder `0000`. Runtime compilation passed; verify the soundtrack menu, title display, and
+playback in-game before treating this feature as complete.

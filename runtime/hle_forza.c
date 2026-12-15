@@ -5,6 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#define COBJMACROS
+#include <mfapi.h>
+#include <mfidl.h>
+#include <mfreadwrite.h>
+#include <propvarutil.h>
 
 #include "xbox.h"
 
@@ -57,6 +62,47 @@ static int screen_rate(void) {
 
 int forza_fps(void) { return g_fps; }
 
+enum { STDB_BLOCK = 512, STDB_MAX_SONGS = 500, STDB_SONGS_PER_GROUP = 6, STDB_MAX_GROUPS = 84 };
+
+typedef struct {
+    char name[MAX_PATH];
+} MusicTrack;
+
+static int music_track_compare(const void *a, const void *b) {
+    int folded = _stricmp(((const MusicTrack *)a)->name, ((const MusicTrack *)b)->name);
+    return folded ? folded : strcmp(((const MusicTrack *)a)->name, ((const MusicTrack *)b)->name);
+}
+
+static void put_u32(uint8_t *dst, uint32_t value) { memcpy(dst, &value, sizeof value); }
+
+static void put_wstr(uint8_t *dst, size_t max_chars, const char *src) {
+    WCHAR wide[ MAX_PATH ];
+    int count = MultiByteToWideChar(CP_ACP, 0, src, -1, wide, MAX_PATH);
+    if (!count) return;
+    WCHAR *dot = wcsrchr(wide, L'.');
+    if (dot) *dot = 0;
+    wcsncpy((WCHAR *)dst, wide, max_chars - 1);
+}
+
+static uint32_t music_duration_ms(const char *path) {
+    WCHAR wide[MAX_PATH];
+    if (!MultiByteToWideChar(CP_ACP, 0, path, -1, wide, MAX_PATH)) return 0;
+    IMFSourceReader *reader = NULL;
+    PROPVARIANT value;
+    PropVariantInit(&value);
+    uint32_t result = 0;
+    if (SUCCEEDED(MFCreateSourceReaderFromURL(wide, NULL, &reader)) &&
+        SUCCEEDED(IMFSourceReader_GetPresentationAttribute(reader, MF_SOURCE_READER_MEDIASOURCE,
+                                                             &MF_PD_DURATION, &value)) &&
+        value.vt == VT_UI8) {
+        uint64_t ms = value.uhVal.QuadPart / 10000;
+        result = ms > UINT32_MAX ? UINT32_MAX : (uint32_t)ms;
+    }
+    PropVariantClear(&value);
+    if (reader) IMFSourceReader_Release(reader);
+    return result;
+}
+
 static void soundtrack_sync(void) {
     char dir[MAX_PATH];
     cfg_str("musicdir", dir, sizeof dir);
@@ -66,6 +112,19 @@ static void soundtrack_sync(void) {
     WIN32_FIND_DATAA fd;
     HANDLE h = FindFirstFileA(pat, &fd);
     if (h == INVALID_HANDLE_VALUE) return;
+
+    MusicTrack tracks[STDB_MAX_SONGS];
+    uint32_t n = 0;
+    do {
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+        if (n == STDB_MAX_SONGS) break;
+        strncpy(tracks[n].name, fd.cFileName, sizeof tracks[n].name - 1);
+        tracks[n].name[sizeof tracks[n].name - 1] = 0;
+        n++;
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+    if (!n) return;
+    qsort(tracks, n, sizeof tracks[0], music_track_compare);
 
     char base[MAX_PATH], sub[MAX_PATH];
     snprintf(base, sizeof base, "%s\\..\\hdd", guest_path_root());
@@ -78,63 +137,88 @@ static void soundtrack_sync(void) {
     CreateDirectoryA(base, NULL);
     snprintf(base, sizeof base, "%s\\..\\hdd\\Partition1\\TDATA\\fffe0000\\music", guest_path_root());
     CreateDirectoryA(base, NULL);
-    snprintf(sub, sizeof sub, "%s\\0001", base);
-    CreateDirectoryA(sub, NULL);
+    char db[MAX_PATH], tmp[MAX_PATH];
+    snprintf(db, sizeof db, "%s\\ST.DB", base);
+    snprintf(tmp, sizeof tmp, "%s\\ST.DB.tmp", base);
 
-    uint8_t hdr[512] = {0}, st[512] = {0};
-    uint8_t *songs = calloc(84, 512);
-    uint32_t n = 0;
-    do {
-        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
-        if (n >= 84) break;
-        uint32_t id = n + 1;
-        char src[MAX_PATH], dst[MAX_PATH];
-        snprintf(src, sizeof src, "%s\\%s", dir, fd.cFileName);
-        snprintf(dst, sizeof dst, "%s\\%08X.wma", sub, id);
-        DeleteFileA(dst);
-        if (!CreateHardLinkA(dst, src, NULL)) CopyFileA(src, dst, FALSE);
+    uint8_t header[STDB_BLOCK] = {0}, soundtrack[STDB_BLOCK] = {0};
+    uint32_t groups = (n + STDB_SONGS_PER_GROUP - 1) / STDB_SONGS_PER_GROUP;
+    put_u32(header, 1);
+    put_u32(header + 4, 1);
+    put_u32(header + 8, 2);
+    put_u32(header + 12, 1);
+    put_u32(header + 0x19c, n + 1);
+    put_u32(soundtrack, 0x00021371);
+    put_u32(soundtrack + 4, 1);
+    put_u32(soundtrack + 8, n);
+    static const WCHAR soundtrack_name[] = L"Custom Music";
+    memcpy(soundtrack + 0x160, soundtrack_name, sizeof soundtrack_name);
 
-        uint8_t *e = songs + n * 512;
-        *(uint32_t *)(e + 0x00) = 0x00025353;
-        *(uint32_t *)(e + 0x04) = id;
-        *(uint32_t *)(e + 0x08) = 1;
-        *(uint32_t *)(e + 0x0C) = 180000; /* 3:00 placeholder duration */
-        WCHAR wname[64] = {0};
-        MultiByteToWideChar(CP_ACP, 0, fd.cFileName, -1, wname, 64);
-        WCHAR *dot = wcsrchr(wname, L'.');
-        if (dot) *dot = 0;
-        memcpy(e + 0x10, wname, sizeof wname);
-        *(uint32_t *)(st + 0x0C + n * 4) = id;
-        n++;
-    } while (FindNextFileA(h, &fd));
-    FindClose(h);
-
-    if (n > 0) {
-        *(uint32_t *)(hdr + 0x00) = 1;
-        *(uint32_t *)(hdr + 0x04) = 1;
-        *(uint32_t *)(hdr + 0x08) = 2;
-        *(uint32_t *)(hdr + 0x0C) = 1;
-        *(uint32_t *)(hdr + 0x19C) = n + 1;
-
-        *(uint32_t *)(st + 0x00) = 0x00034973;
-        *(uint32_t *)(st + 0x04) = 1;
-        *(uint32_t *)(st + 0x08) = n;
-        *(uint32_t *)(st + 0x15C) = n * 180000;
-        static const WCHAR st_name[] = L"Custom Music";
-        memcpy(st + 0x160, st_name, sizeof st_name);
-
-        char db[MAX_PATH];
-        snprintf(db, sizeof db, "%s\\ST.DB", base);
-        FILE *f = fopen(db, "wb");
-        if (f) {
-            fwrite(hdr, 1, 512, f);
-            fwrite(st, 1, 512, f);
-            fwrite(songs, 512, n, f);
-            fclose(f);
-            fprintf(stderr, "[forza] custom soundtrack: %u .wma tracks from %s\n", n, dir);
-        }
+    HRESULT com = CoInitializeEx(NULL, COINIT_MULTITHREADED);
+    if (FAILED(com) && com != RPC_E_CHANGED_MODE) {
+        fprintf(stderr, "[forza] custom soundtrack: COM initialization failed\n");
+        return;
     }
-    free(songs);
+    if (FAILED(MFStartup(MF_VERSION, MFSTARTUP_LITE))) {
+        fprintf(stderr, "[forza] custom soundtrack: Media Foundation startup failed\n");
+        if (com == S_OK || com == S_FALSE) CoUninitialize();
+        return;
+    }
+    FILE *f = fopen(tmp, "wb");
+    int ok = f != NULL;
+    if (ok) ok = fwrite(header, 1, sizeof header, f) == sizeof header &&
+                 fwrite(soundtrack, 1, sizeof soundtrack, f) == sizeof soundtrack;
+    /* The Xbox reserves space for 100 soundtrack records before the group table. */
+    uint8_t zeroes[STDB_BLOCK] = {0};
+    for (unsigned i = 0; ok && i < 99; i++) ok = fwrite(zeroes, 1, sizeof zeroes, f) == sizeof zeroes;
+
+    uint32_t total_ms = 0;
+    for (uint32_t group = 0; ok && group < groups; group++) {
+        uint8_t record[STDB_BLOCK] = {0};
+        put_u32(record, 0x00031073);
+        put_u32(record + 4, 1);
+        put_u32(record + 8, group);
+        put_u32(soundtrack + 12 + group * 4, group);
+        for (uint32_t slot = 0; slot < STDB_SONGS_PER_GROUP; slot++) {
+            uint32_t index = group * STDB_SONGS_PER_GROUP + slot;
+            if (index >= n) break;
+            uint32_t id = index + 1;
+            snprintf(sub, sizeof sub, "%s\\%04u", base, group);
+            if (!CreateDirectoryA(sub, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) { ok = 0; break; }
+            char src[MAX_PATH], dst[MAX_PATH];
+            snprintf(src, sizeof src, "%s\\%s", dir, tracks[index].name);
+            snprintf(dst, sizeof dst, "%s\\%08u.wma", sub, id);
+            DeleteFileA(dst);
+            if (!CreateHardLinkA(dst, src, NULL) && !CopyFileA(src, dst, FALSE)) { ok = 0; break; }
+
+            put_u32(record + 0x10 + slot * 4, id);
+            uint32_t duration = music_duration_ms(src);
+            put_u32(record + 0x28 + slot * 4, duration);
+            if (UINT32_MAX - total_ms < duration) total_ms = UINT32_MAX;
+            else total_ms += duration;
+            char title[MAX_PATH];
+            strncpy(title, tracks[index].name, sizeof title - 1);
+            title[sizeof title - 1] = 0;
+            char *dot = strrchr(title, '.');
+            if (dot) *dot = 0;
+            put_wstr(record + 0x40 + slot * 64, 32, title);
+        }
+        if (ok) ok = fwrite(record, 1, sizeof record, f) == sizeof record;
+    }
+    put_u32(soundtrack + 0x15c, total_ms);
+    /* Rewrite the soundtrack record now that its group indexes and total duration are known. */
+    if (ok && fseek(f, STDB_BLOCK, SEEK_SET) == 0)
+        ok = fwrite(soundtrack, 1, sizeof soundtrack, f) == sizeof soundtrack;
+    else ok = 0;
+    if (f && fclose(f) != 0) ok = 0;
+    MFShutdown();
+    if (com == S_OK || com == S_FALSE) CoUninitialize();
+    if (ok && MoveFileExA(tmp, db, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        fprintf(stderr, "[forza] custom soundtrack: %u .wma tracks in %u groups from %s\n", n, groups, dir);
+    } else {
+        DeleteFileA(tmp);
+        fprintf(stderr, "[forza] custom soundtrack: failed to write ST.DB for %s\n", dir);
+    }
 }
 
 void forza_init(void) {
