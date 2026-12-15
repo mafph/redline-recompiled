@@ -602,6 +602,7 @@ int main(int argc, char **argv) {
     forza_init();
     achieve_init();
     kernel_init();
+    mods_bkgdinst();
 
     static X86Ctx ctx;
     thread_env_init(&ctx, 256 * 1024, 0);

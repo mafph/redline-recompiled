@@ -54,6 +54,7 @@ void kernel_init(void);
 void game_load(void); /* runtime.c: the lifted game code (forza_recomp.dll), once g_mem is reserved */
 void kernel_call(X86Ctx *c, uint32_t ordinal);
 const char *guest_path_root(void);
+void mods_bkgdinst(void);
 
 uint32_t thread_env_init(X86Ctx *c, uint32_t stack_size, uint32_t tls_size);
 void thread_run_main(X86Ctx *c, uint32_t entry);
