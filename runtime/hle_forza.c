@@ -5,12 +5,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#define COBJMACROS
+#include <mfapi.h>
+#include <mfidl.h>
+#include <mfreadwrite.h>
+#include <propvarutil.h>
 
 #include "xbox.h"
 
 #define ARG(i) M32(c->esp + 4 + 4 * (i))
 
-/* Forza's bool __thiscall DisplayMode::Supported(max_width): the check Forza's display-mode picker runs
+/* 0x1D96C0, bool __thiscall DisplayMode::Supported(max_width): the check Forza's display-mode picker (0x1DA960) runs
  * over its table {width, height, progressive, widescreen}: 1920x1080i, 1280x720p, 720x480p/i wide, 640x480p/i.
  * Every caller caps the width at 640, so retail Forza never leaves 480 lines though the table and engine hold HD
  * modes. This is the original check with the cap raised to the VIDEOMODE asked for (720: 1280, 1080: 1920); the
@@ -30,17 +35,17 @@ void hle_ForzaDisplayModeSupported(X86Ctx *c) {
     c->esp += 8; /* return address and the argument */
 }
 
-/* Frame rate (FRAME RATE: 30, 60, 120, 144). The game paces itself by the refresh rate (FORZA_REFRESH_RATE: 60, 50
- * for PAL), vblanks per frame (FORZA_VBLANKS_PER_FRAME, 2 in the image), and from them D3D's presentation interval
- * and each frame's time step (FORZA_ADDR_FRAME_STEP divides vblanks per frame by refresh; its mode is
- * FORZA_FRAME_TIME_MODE): a fixed 1/30 s, so the game is locked at 30 and a
+/* Frame rate (FRAME RATE: 30, 60, 120, 144). Forza paces itself by three values: the refresh rate (0x554F30: 60, 50
+ * for PAL), vblanks per frame (0x554F24, 2 in the image), and from them D3D's presentation interval (0x1D95C0 builds
+ * TWO_OR_IMMEDIATE into 0x5DA300, which 0x3B84B0 copies to D3D's 0x3C8F2C) and each frame's time step (0x1D9D10:
+ * vblanks per frame / refresh, frame-time mode 0 at 0x5188FC): a fixed 1/30 s, so the game is locked at 30 and a
  * frame drawn late slows it. Above 30, vblanks per frame is 1 (ONE_OR_IMMEDIATE: every vblank may bring a frame), the
  * vblank runs at the rate chosen (thread.c), and the refresh the step divides by follows how many vblanks the last
  * frame actually took (144 / 3 = 48: 1/48 s), so the game keeps real time at whatever rate it manages. Not vblanks
  * per frame itself: the game rebuilds
  * its presentation interval from that, and a slow frame then locked it to every third vblank. */
 int g_vblank_hz = 60; /* the emulated vblank's rate (thread.c) */
-static int g_fps, g_autodrive;
+static int g_fps, g_autodrive, g_autodrive_fast;
 
 /* FRAME RATE AUTO: the refresh rate of the screen the window opens on, so each frame is on screen for one refresh (60
  * a second on a 144 Hz screen without G-Sync / FreeSync showed each for 2 and 3 refreshes in turn: a judder). Windows
@@ -57,27 +62,300 @@ static int screen_rate(void) {
 
 int forza_fps(void) { return g_fps; }
 
+enum { STDB_BLOCK = 512, STDB_MAX_SONGS = 500, STDB_SONGS_PER_GROUP = 6, STDB_MAX_GROUPS = 84 };
+
+typedef struct {
+    char name[MAX_PATH];
+} MusicTrack;
+
+static int music_track_compare(const void *a, const void *b) {
+    int folded = _stricmp(((const MusicTrack *)a)->name, ((const MusicTrack *)b)->name);
+    return folded ? folded : strcmp(((const MusicTrack *)a)->name, ((const MusicTrack *)b)->name);
+}
+
+static void put_u32(uint8_t *dst, uint32_t value) { memcpy(dst, &value, sizeof value); }
+
+static void put_wstr(uint8_t *dst, size_t max_chars, const char *src) {
+    WCHAR wide[ MAX_PATH ];
+    int count = MultiByteToWideChar(CP_ACP, 0, src, -1, wide, MAX_PATH);
+    if (!count) return;
+    WCHAR *dot = wcsrchr(wide, L'.');
+    if (dot) *dot = 0;
+    wcsncpy((WCHAR *)dst, wide, max_chars - 1);
+}
+
+static uint32_t music_duration_ms(const char *path) {
+    WCHAR wide[MAX_PATH];
+    if (!MultiByteToWideChar(CP_ACP, 0, path, -1, wide, MAX_PATH)) return 0;
+    IMFSourceReader *reader = NULL;
+    PROPVARIANT value;
+    PropVariantInit(&value);
+    uint32_t result = 0;
+    if (SUCCEEDED(MFCreateSourceReaderFromURL(wide, NULL, &reader)) &&
+        SUCCEEDED(IMFSourceReader_GetPresentationAttribute(reader, MF_SOURCE_READER_MEDIASOURCE,
+                                                             &MF_PD_DURATION, &value)) &&
+        value.vt == VT_UI8) {
+        uint64_t ms = value.uhVal.QuadPart / 10000;
+        result = ms > UINT32_MAX ? UINT32_MAX : (uint32_t)ms;
+    }
+    PropVariantClear(&value);
+    if (reader) IMFSourceReader_Release(reader);
+    return result;
+}
+
+static int music_ext_supported(const char *name) {
+    const char *dot = strrchr(name, '.');
+    return dot && (!_stricmp(dot, ".wma") || !_stricmp(dot, ".mp3"));
+}
+
+/* Add one correctly escaped Windows argv element to the CreateProcess command line. */
+static int ffmpeg_arg(char *cmd, size_t cap, size_t *used, const char *arg) {
+    if (*used + 2 >= cap) return 0;
+    cmd[(*used)++] = '"';
+    size_t slashes = 0;
+    for (const char *p = arg;; p++) {
+        if (*p == '\\') { slashes++; continue; }
+        if (*p == '"') {
+            while (slashes) {
+                if (*used + 2 >= cap) return 0;
+                cmd[(*used)++] = '\\'; cmd[(*used)++] = '\\'; slashes--;
+            }
+            if (*used + 2 >= cap) return 0;
+            cmd[(*used)++] = '\\'; cmd[(*used)++] = '"';
+            continue;
+        }
+        if (!*p) {
+            while (slashes) {
+                if (*used + 2 >= cap) return 0;
+                cmd[(*used)++] = '\\'; cmd[(*used)++] = '\\'; slashes--;
+            }
+            break;
+        }
+        while (slashes) {
+            if (*used + 1 >= cap) return 0;
+            cmd[(*used)++] = '\\'; slashes--;
+        }
+        if (*used + 2 >= cap) return 0;
+        cmd[(*used)++] = *p;
+    }
+    if (*used + 3 >= cap) return 0;
+    cmd[(*used)++] = '"'; cmd[(*used)++] = ' '; cmd[*used] = 0;
+    return 1;
+}
+
+static int music_ffmpeg_path(char *out, size_t cap) {
+    char root[MAX_PATH], pattern[MAX_PATH];
+    /* The launcher starts Redline with its own build directory as the working directory. */
+    snprintf(root, sizeof root, "ffmpeg");
+    snprintf(pattern, sizeof pattern, "%s\\*", root);
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pattern, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.') continue;
+            snprintf(out, cap, "%s\\%s\\bin\\ffmpeg.exe", root, fd.cFileName);
+            if (GetFileAttributesA(out) != INVALID_FILE_ATTRIBUTES) { FindClose(h); return 1; }
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    }
+    snprintf(root, sizeof root, "%s\\..\\build\\ffmpeg", guest_path_root());
+    snprintf(pattern, sizeof pattern, "%s\\*", root);
+    h = FindFirstFileA(pattern, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.') continue;
+            snprintf(out, cap, "%s\\%s\\bin\\ffmpeg.exe", root, fd.cFileName);
+            if (GetFileAttributesA(out) != INVALID_FILE_ATTRIBUTES) { FindClose(h); return 1; }
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    }
+    snprintf(out, cap, "%s\\ffmpeg.exe", root);
+    if (GetFileAttributesA(out) != INVALID_FILE_ATTRIBUTES) return 1;
+    DWORD n = SearchPathA(NULL, "ffmpeg.exe", NULL, (DWORD)cap, out, NULL);
+    return n && n < cap;
+}
+
+static DWORD music_encode_xbox(const char *ffmpeg, const char *src, const char *dst) {
+    char cmd[MAX_PATH * 5] = {0};
+    size_t used = 0;
+    const char *args[] = {ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", src, "-map",
+                          "0:a:0", "-vn", "-c:a", "wmav2", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+                          "-f", "asf", dst};
+    for (size_t i = 0; i < sizeof args / sizeof args[0]; i++)
+        if (!ffmpeg_arg(cmd, sizeof cmd, &used, args[i])) return ERROR_INSUFFICIENT_BUFFER;
+    STARTUPINFOA si = {.cb = sizeof si, .dwFlags = STARTF_USESHOWWINDOW | STARTF_USESTDHANDLES, .wShowWindow = SW_HIDE,
+                       .hStdInput = GetStdHandle(STD_INPUT_HANDLE), .hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE),
+                       .hStdError = GetStdHandle(STD_ERROR_HANDLE)};
+    PROCESS_INFORMATION pi = {0};
+    if (!CreateProcessA(ffmpeg, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) return GetLastError();
+    CloseHandle(pi.hThread);
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD code = ERROR_GEN_FAILURE;
+    GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hProcess);
+    return code;
+}
+
+static void soundtrack_sync(void) {
+    char dir[MAX_PATH];
+    cfg_str("musicdir", dir, sizeof dir);
+    if (!dir[0]) return;
+    char pat[MAX_PATH];
+    snprintf(pat, sizeof pat, "%s\\*", dir);
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pat, &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+
+    MusicTrack tracks[STDB_MAX_SONGS];
+    uint32_t n = 0;
+    int needs_ffmpeg = 0;
+    do {
+        if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || !music_ext_supported(fd.cFileName)) continue;
+        if (n == STDB_MAX_SONGS) break;
+        strncpy(tracks[n].name, fd.cFileName, sizeof tracks[n].name - 1);
+        tracks[n].name[sizeof tracks[n].name - 1] = 0;
+        if (_stricmp(strrchr(fd.cFileName, '.'), ".wma")) needs_ffmpeg = 1;
+        n++;
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+    if (!n) return;
+    qsort(tracks, n, sizeof tracks[0], music_track_compare);
+
+    char ffmpeg[MAX_PATH] = {0};
+    if (needs_ffmpeg && !music_ffmpeg_path(ffmpeg, sizeof ffmpeg)) {
+        fprintf(stderr, "[forza] custom soundtrack: ffmpeg not found in build\\ffmpeg; cannot convert MP3 tracks\n");
+        return;
+    }
+
+    char base[MAX_PATH], sub[MAX_PATH];
+    snprintf(base, sizeof base, "%s\\..\\hdd", guest_path_root());
+    CreateDirectoryA(base, NULL);
+    snprintf(base, sizeof base, "%s\\..\\hdd\\Partition1", guest_path_root());
+    CreateDirectoryA(base, NULL);
+    snprintf(base, sizeof base, "%s\\..\\hdd\\Partition1\\TDATA", guest_path_root());
+    CreateDirectoryA(base, NULL);
+    snprintf(base, sizeof base, "%s\\..\\hdd\\Partition1\\TDATA\\fffe0000", guest_path_root());
+    CreateDirectoryA(base, NULL);
+    snprintf(base, sizeof base, "%s\\..\\hdd\\Partition1\\TDATA\\fffe0000\\music", guest_path_root());
+    CreateDirectoryA(base, NULL);
+    char db[MAX_PATH], tmp[MAX_PATH];
+    snprintf(db, sizeof db, "%s\\ST.DB", base);
+    snprintf(tmp, sizeof tmp, "%s\\ST.DB.tmp", base);
+
+    uint8_t header[STDB_BLOCK] = {0}, soundtrack[STDB_BLOCK] = {0};
+    put_u32(header, 1);
+    put_u32(header + 4, 1);
+    put_u32(header + 8, 2);
+    put_u32(header + 12, 1);
+    uint32_t groups = (n + STDB_SONGS_PER_GROUP - 1) / STDB_SONGS_PER_GROUP;
+    put_u32(header + 0x19c, n + 1);
+    put_u32(soundtrack, 0x00021371);
+    put_u32(soundtrack + 4, 1);
+    put_u32(soundtrack + 8, n);
+    static const WCHAR soundtrack_name[] = L"Custom Music";
+    memcpy(soundtrack + 0x160, soundtrack_name, sizeof soundtrack_name);
+
+    HRESULT com = CoInitializeEx(NULL, COINIT_MULTITHREADED);
+    if (FAILED(com) && com != RPC_E_CHANGED_MODE) {
+        fprintf(stderr, "[forza] custom soundtrack: COM initialization failed\n");
+        return;
+    }
+    if (FAILED(MFStartup(MF_VERSION, MFSTARTUP_LITE))) {
+        fprintf(stderr, "[forza] custom soundtrack: Media Foundation startup failed\n");
+        if (com == S_OK || com == S_FALSE) CoUninitialize();
+        return;
+    }
+    FILE *f = fopen(tmp, "wb");
+    int ok = f != NULL;
+    if (ok) ok = fwrite(header, 1, sizeof header, f) == sizeof header &&
+                 fwrite(soundtrack, 1, sizeof soundtrack, f) == sizeof soundtrack;
+    /* The Xbox reserves space for 100 soundtrack records before the group table. */
+    uint8_t zeroes[STDB_BLOCK] = {0};
+    for (unsigned i = 0; ok && i < 99; i++) ok = fwrite(zeroes, 1, sizeof zeroes, f) == sizeof zeroes;
+
+    uint32_t total_ms = 0;
+    for (uint32_t group = 0; ok && group < groups; group++) {
+        uint8_t record[STDB_BLOCK] = {0};
+        put_u32(record, 0x00031073);
+        put_u32(record + 4, 1);
+        put_u32(record + 8, group);
+        put_u32(soundtrack + 12 + group * 4, group);
+        snprintf(sub, sizeof sub, "%s\\%04u", base, group);
+        if (!CreateDirectoryA(sub, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) { ok = 0; break; }
+        for (uint32_t slot = 0; slot < STDB_SONGS_PER_GROUP; slot++) {
+            uint32_t index = group * STDB_SONGS_PER_GROUP + slot;
+            if (index >= n) break;
+            uint32_t id = index + 1;
+            char src[MAX_PATH], dst[MAX_PATH], encoded[MAX_PATH];
+            snprintf(src, sizeof src, "%s\\%s", dir, tracks[index].name);
+            snprintf(dst, sizeof dst, "%s\\%08u.wma", sub, id);
+            snprintf(encoded, sizeof encoded, "%s\\%08u.tmp.wma", sub, id);
+            DeleteFileA(encoded);
+            int is_wma = !_stricmp(strrchr(src, '.'), ".wma");
+            DWORD encode_error = is_wma ? (CopyFileA(src, encoded, FALSE) ? ERROR_SUCCESS : GetLastError())
+                                        : music_encode_xbox(ffmpeg, src, encoded);
+            if (encode_error || !MoveFileExA(encoded, dst, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+                DWORD error = encode_error ? encode_error : GetLastError();
+                DeleteFileA(encoded);
+                fprintf(stderr, "[forza] custom soundtrack: could not prepare %s as Xbox WMA v8 (error %lu)\n",
+                        src, (unsigned long)error);
+                ok = 0;
+                break;
+            }
+            put_u32(record + 0x10 + slot * 4, id);
+            uint32_t duration = music_duration_ms(src);
+            put_u32(record + 0x28 + slot * 4, duration);
+            if (UINT32_MAX - total_ms < duration) total_ms = UINT32_MAX;
+            else total_ms += duration;
+            put_wstr(record + 0x40 + slot * 64, 32, tracks[index].name);
+        }
+        if (ok) ok = fwrite(record, 1, sizeof record, f) == sizeof record;
+    }
+    put_u32(soundtrack + 0x15c, total_ms);
+    /* Rewrite the soundtrack record now that its group indexes and total duration are known. */
+    if (ok && fseek(f, STDB_BLOCK, SEEK_SET) == 0)
+        ok = fwrite(soundtrack, 1, sizeof soundtrack, f) == sizeof soundtrack;
+    else ok = 0;
+    if (f && fclose(f) != 0) ok = 0;
+    MFShutdown();
+    if (com == S_OK || com == S_FALSE) CoUninitialize();
+    if (ok && MoveFileExA(tmp, db, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        fprintf(stderr, "[forza] custom soundtrack: %u WMA songs in one playlist (%u groups) from %s\n", n, groups, dir);
+    } else {
+        DeleteFileA(tmp);
+        fprintf(stderr, "[forza] custom soundtrack: failed to write ST.DB for %s\n", dir);
+    }
+}
+
 void forza_init(void) {
+    soundtrack_sync();
     g_fps = cfg_get("FRAMERATE", "framerate", 0);
     if (!g_fps) fprintf(stderr, "[forza] frame rate: auto, %d (the screen's refresh rate)\n", g_fps = screen_rate());
     if (g_fps > 60) g_vblank_hz = g_fps;
     if (g_fps != 30) M32(FORZA_VBLANKS_PER_FRAME) = 1; /* before the game builds its presentation interval from it */
     g_autodrive = getenv("AUTODRIVE") != NULL;
-    /* ULTRAWIDE: scale the camera's 16:9 and split-screen 32:9 aspect globals to keep the vertical view and see more to
-     * the sides. Scale the showroom's 4:3 aspect too. */
-    MF32(FORZA_WIDEN_ASPECT_16_9) *= render_widen(), MF32(FORZA_WIDEN_ASPECT_32_9) *= render_widen(),
-    MF32(FORZA_WIDEN_ASPECT_4_3) *= render_widen();
+    g_autodrive_fast = g_autodrive && getenv("AUTODRIVE_FAST") != NULL;
+    if (g_autodrive_fast) fprintf(stderr, "[forza] AUTODRIVE_FAST: one presentation per vblank, normal 60 Hz simulation step\n");
+    /* ULTRAWIDE: the camera's aspect (0x554F00) comes from these, 16:9 and split-screen's 32:9 (0x95A54, 0x1DA9C0);
+     * the game keeps the vertical view and sees more to the sides. The showroom's (0x33AB9E: viewport width / height
+     * x 0x495CD4, the 4:3 aspect, which is how much wider a 16:9 screen shows a pixel than 640x480 does) too; the
+     * 4:3 camera's other two reads of it (0x95A92, 0x1DA9E7) are for a 4:3 picture, which ULTRAWIDE leaves alone */
+    MF32(FORZA_WIDEN_ASPECT_16_9) *= render_widen(), MF32(FORZA_WIDEN_ASPECT_32_9) *= render_widen(), MF32(FORZA_WIDEN_ASPECT_4_3) *= render_widen();
 }
 
-/* AUTODRIVE=1 (testing): the player's car drives itself. The human driver reads controls from the pad, and the game's
- * AI driver normally writes them again after the replay records them. Here the player's car runs without that second
- * driver, so it steps once, inside the human driver. The change is limited to the player's car and the AI's driving
- * mode (in its other mode it holds the car on the grid). This lets scripts finish races and check results, replays,
- * and career progression. The game's debug auto-driver wanders off the track, so the player's AI driver is used only
- * for the automated run. In ordinary play the AI takes over after the finish as usual.
- * shortcut: replays of automated races leave the race path after a while, so they confirm the results screen and
- * replay flow but not faithful replay behavior. Drivatar lessons are driven by hand because they lack the planning
- * list the AI expects. */
+/* AUTODRIVE=1 (testing): the player's car drives itself, so a script can finish races (results, replays, career
+ * money). 0x597E0 is CHumanDriver's step from the pad to the car's controls (car+0xA0, +0xE88), which the human
+ * driver's step (0x5A680) then records for the replay (0xC1E50); the game's debug CAutoHumanDriver (flag 0x588B0E)
+ * steps an AI there instead (0x599E0), but one set up so that it wanders off the track. Here the car's own second
+ * driver steps there: the AI every player car gets (car+0x44, 0x22A8CF; it takes over after the finish), in the AI
+ * cars' mode 0 (in its mode 1 it holds the car on the grid). 0xB0A50 runs a car's drivers, the human one and then
+ * that AI, which would write the controls again after they were recorded: for the player's car it runs without it,
+ * so the AI steps once, inside the human driver.
+ * shortcut: the replay of such a race leaves the race's path after half a minute or so (two plays of one replay agree,
+ * so likely the AI changes more of the car than the controls a replay records): it shows that replays play, not that
+ * they are faithful; drive a race by hand for that.
+ * shortcut: not in a Drivatar lesson (no opponents): the AI's planning there reads a list the race never set up (null
+ * [this+0x4C] in 0x2518D0, reached from the AI's step) and the game stops; lessons are driven by hand or W. */
 static uint16_t slip_ramp(float slip, float deadzone, float full_scale, float exponent) {
     if (!isfinite(slip) || slip <= deadzone) return 0;
     float t = (slip - deadzone) / (full_scale - deadzone);
@@ -105,12 +383,12 @@ static uint16_t accel_slip_rumble(float slip) {
 }
 static uint32_t g_trigger_player_car;
 static uint32_t g_trigger_seen_base[32];
-/* The game's own four-wheel slip pass: aggregate its result once per four wheels. */
-extern GuestFn FORZA_ORIG_WHEEL_SLIP;
+/* The game's own four-wheel slip pass (0x2C410): aggregate its result once per four wheels. */
+extern GuestFn o_0002C410;
 void hle_ForzaWheelSlip(X86Ctx *c) {
     uint32_t base = ARG(0), wheel = ARG(1), result_ctx = c->ecx;
     int trace = getenv("TRIGGERTRACE") != NULL;
-    FORZA_ORIG_WHEEL_SLIP(c);
+    o_0002C410(c);
 
     /* The candidate wheel-physics object links back to the player's CCar at +0x3250.
      * AI cars have different CCar pointers here, so only this object's slip may rumble. */
@@ -234,11 +512,11 @@ void hle_ForzaWheelSlip(X86Ctx *c) {
         batch_contact = 0;
     }
 }
-static uint32_t g_auto_car, g_auto_ai; /* the player's car and its AI during the car-driver pass */
-extern GuestFn FORZA_ORIG_CAR_DRIVERS;
+static uint32_t g_auto_car, g_auto_ai; /* the player's car and its AI during 0xB0A50 */
+extern GuestFn o_000B0A50;
 void hle_ForzaCarDrivers(X86Ctx *c) {
     uint32_t car = M32(c->esp + 4), human = M32(car + 0x40), ai = M32(car + 0x44);
-    int is_player = human && M32(human) == FORZA_HUMAN_DRIVER_VTBL;
+    int is_player = human && M32(human) == 0x4902A4u;
     if (is_player && g_trigger_player_car != car) {
         if (getenv("TRIGGERTRACE")) fprintf(stderr, "[trigger] player-car=%08X\n", car);
         g_trigger_player_car = car;
@@ -247,32 +525,32 @@ void hle_ForzaCarDrivers(X86Ctx *c) {
     achieve_car(car, is_player);
     if (is_player && !forza_racing()) input_set_trigger_rumble(0, 0, 0);
     if (!g_autodrive || !is_player || !ai) { /* CHumanDriver's vtable */
-        FORZA_ORIG_CAR_DRIVERS(c);
+        o_000B0A50(c);
         return;
     }
     g_auto_car = car, g_auto_ai = ai;
     M32(car + 0x44) = 0;
-    FORZA_ORIG_CAR_DRIVERS(c);
+    o_000B0A50(c);
     M32(car + 0x44) = ai;
     g_auto_car = g_auto_ai = 0;
 }
 
-extern GuestFn FORZA_ORIG_HUMAN_CONTROLS;
+extern GuestFn o_000597E0;
 void hle_ForzaHumanControls(X86Ctx *c) {
     uint32_t self = c->ecx, car = M32(self + 0x18), ai = car && car == g_auto_car ? g_auto_ai : 0;
     if (!ai) {
-        FORZA_ORIG_HUMAN_CONTROLS(c);
+        o_000597E0(c);
         return;
     }
     uint32_t ctl = M32(c->esp + 4), arg = M32(c->esp + 8), mode = M32(ai + 0x64); /* return address, the controls, the
                                                                                     * step's input */
     M32(ai + 0x64) = 0;
-    M8(ai + 0x14) = 1; /* plan this step: the race loop shares planning among the cars, but not to this one */
+    M8(ai + 0x14) = 1; /* plan this step: the race loop shares planning out among the cars (0xB0DDA), but not to this one */
     c->ecx = ai;
     guest_call(c, M32(M32(ai) + 0xC), 1, &arg);
     c->ecx = self;
     M32(ai + 0x64) = mode;
-    if (M8(ctl + 3) & 0x60) { /* steering as a float (bits 5-6): into the byte a replay records */
+    if (M8(ctl + 3) & 0x60) { /* steering as a float (bits 5-6, 0xDE9D0): into the byte a replay records, as 0x599E0 */
         float f = MF32(ctl + 4), x = (f < 0 ? -f : f) - 1.0f;
         int v = (int)((1.0 - (double)x * x * x * x) * 127.0);
         v = v < 0 ? 0 : v > 127 ? 127 : v;
@@ -287,10 +565,10 @@ void hle_ForzaHumanControls(X86Ctx *c) {
  * surface; once D3D has waited for the GPU, a level 0 the game rendered to is copied back from its host target
  * (render.c), which is all that was ever drawn. Data (+4) is the surface's physical address. */
 void render_readback(uint32_t addr, uint32_t fmt, uint32_t size);
-extern GuestFn FORZA_ORIG_LOCK_2D_SURFACE;
+extern GuestFn o_003BFCA0;
 void hle_Lock2DSurface(X86Ctx *c) {
     uint32_t p = ARG(0), level = ARG(1);
-    FORZA_ORIG_LOCK_2D_SURFACE(c);
+    o_003BFCA0(c);
     if (!level) render_readback(M32(p + 4), M32(p + 0xC), M32(p + 0x10));
 }
 
@@ -298,25 +576,28 @@ void forza_vblank(void) {
     static uint32_t shown, vblanks;
     if (g_fps == 30) return;
     uint32_t now = nv2a_display();
+    /* Test-only pacing experiment: retain Forza's normal two-vblank simulation step, but ask D3D
+     * to present on every vblank. This can shorten automated races without virtualizing host clocks. */
+    if (g_autodrive_fast) M32(0x5DA300u) = 0x80000001u; /* ONE_OR_IMMEDIATE */
     vblanks++;
     if (now != shown) { /* a new frame on screen: the next ones step as long as it took (at most 4 vblanks: loads) */
-        if (shown) M32(FORZA_REFRESH_RATE) = g_vblank_hz / (vblanks < 4 ? vblanks : 4); /* 60, 120, 144: whole numbers */
+        if (shown) M32(0x554F30u) = g_vblank_hz / (vblanks < 4 ? vblanks : 4); /* 60, 120, 144: whole numbers */
         shown = now, vblanks = 0;
     }
 }
 
 /* ---------------- Recomp Settings menu ----------------
  * Main menu items after OPTIONS: ACHIEVEMENTS (page 4), RECOMP SETTINGS and QUIT GAME. RECOMP SETTINGS opens a
- * screen built like Options: a title, then items added by the menu item constructor (label, description, icon, factory,
+ * screen built like Options (0x15A870: a title, then items added by 0x199580(label, description, icon, screen factory,
  * 0)) whose rows are this port's settings and pages of keyboard keys and controller buttons. A row's "factory" (called with ecx = the row's holder, which tells the rows apart) cycles its value in
  * recomp.ini, starts waiting for a new key, or opens a page; one that returns no screen is taken as a return to this
- * one. Menu text is a LocString {own text, -, string table FORZA_STRINGS, u16 id} resolved by the table's Lookup
+ * one. Menu text is a LocString {own text, -, string table 0x5BB308, u16 id} resolved by the table's Lookup (0x340C0)
  * whenever it is drawn, so ids from 0xF000 up are answered here, with the values as saved. */
-extern GuestFn FORZA_ORIG_STRING_LOOKUP; /* lifted originals for the selected XBE */
-extern GuestFn FORZA_ORIG_MAIN_MENU;
-extern GuestFn FORZA_ORIG_UI_SWITCH;
+extern GuestFn o_000340C0; /* lifted originals */
+extern GuestFn o_0035B040;
+extern GuestFn o_00098230;
 
-#define STRINGS FORZA_STRINGS
+#define STRINGS 0x5BB308u /* the UI string table */
 #define MY_ID 0xF000u     /* 0: entry and title, 1: its description, then label and description per row
                            * (the game's own string tables stop at id 10010) */
 #define SLOTS 256
@@ -461,7 +742,7 @@ void hle_ForzaStringLookup(X86Ctx *c) { /* StringTable::Lookup(id) (thiscall) ->
     enum { CHARS = 256 };
     uint32_t id = ARG(0) & 0xFFFF;
     if (id < MY_ID || id >= MY_ID + SLOTS) {
-        FORZA_ORIG_STRING_LOOKUP(c);
+        o_000340C0(c);
         return;
     }
     static uint32_t buf;
@@ -491,11 +772,11 @@ static struct {
 } g_holders[256]; /* the item each row was added as, newest last (a screen is built anew whenever it opens) */
 static int g_nholders;
 
-/* screen->AddItem(label id, label id + 1, icon, fn); returns the item's holder, the vector's last entry */
+/* screen->AddItem(label id, label id + 1, icon, fn) (0x199580); returns the item's holder, the vector's last entry */
 static uint32_t add_item(X86Ctx *c, uint32_t screen, uint32_t label, uint32_t icon, void (*fn)(X86Ctx *c)) {
     uint32_t a[5] = {locstr(0, label), locstr(1, label + 1), icon, hle_thunk(fn), 0};
     c->ecx = screen;
-    guest_call(c, FORZA_ADDR_ADD_MENU_ITEM, 5, a);
+    guest_call(c, 0x199580, 5, a);
     return M32(M32(screen + 0x2010) - 4);
 }
 
@@ -523,18 +804,17 @@ static void row_chosen(X86Ctx *c) { /* a row's factory (cdecl, no arguments; ecx
 
 /* a new screen of the Options class with the rows of `screen` */
 static uint32_t make_screen(X86Ctx *c, int screen) {
-    uint32_t size = 0x2160, s = guest_call(c, FORZA_ADDR_OPERATOR_NEW, 1, &size);
+    uint32_t size = 0x2160, s = guest_call(c, 0x59520, 1, &size); /* operator new, as 0x35AE60 does */
     if (!s) return 0;
     build_rows();
     uint32_t title = MY_ID;
     for (int r = 0; r < g_nrows; r++)
         if (g_rows[r].kind == R_PAGE && g_rows[r].i == screen) title = MY_ID + 2 + 2 * r;
-    uint32_t a[6] = {0, locstr(0, title), FORZA_MENU_ICON_BUNDLE, FORZA_MENU_BACKGROUND,
-                     locstr(1, 0), FORZA_MENU_CLASS_STRING};
+    uint32_t a[6] = {0, locstr(0, title), 0x4AC840 /* ico_main_options.xpr */, 0x4AC868 /* bkgd_OP_main.xpr */,
+                     locstr(1, 0), 0x4A4708 /* "UIFullScreenMenu" */};
     c->ecx = s;
-    guest_call(c, FORZA_ADDR_MENU_CTOR, 6, a);
-    M32(s) = FORZA_MENU_VTBL_PRIMARY, M32(s + 0x28) = FORZA_MENU_VTBL_28,
-    M32(s + 0xE0) = FORZA_MENU_VTBL_E0, M32(s + 0xE4) = FORZA_MENU_VTBL_E4;
+    guest_call(c, 0x199250, 6, a);
+    M32(s) = 0x4AC7C4, M32(s + 0x28) = 0x4AC74C, M32(s + 0xE0) = 0x4AC744, M32(s + 0xE4) = 0x4AC73C;
     M8(s + 0x2158) = 0;
     for (int r = 0; r < g_nrows; r++)
         if (g_rows[r].screen == screen) {
@@ -562,7 +842,7 @@ static void achievements_screen(X86Ctx *c) {
 }
 
 void hle_ForzaMainMenu(X86Ctx *c) { /* MainMenu::MainMenu(arg) (thiscall), then our items after OPTIONS */
-    FORZA_ORIG_MAIN_MENU(c);
+    o_0035B040(c);
     uint32_t screen = c->eax;
     build_rows();
     add_item(c, screen, MY_ID + 2 + 2 * ACH_ROW, 8 /* the OPTIONS icon of ico_Main.xpr */, achievements_screen);
@@ -571,13 +851,13 @@ void hle_ForzaMainMenu(X86Ctx *c) { /* MainMenu::MainMenu(arg) (thiscall), then 
     c->eax = screen;
 }
 
-/* UIManager::Switch(old, new) (thiscall): the manager keeps the screen on top at +4. Remember it so the keyboard can
- * tell a menu (the pause menu too) from the race, whose screen is CGameWindow, with CCountDownWindow over it at the
- * start; the vtables' RTTI name them. */
+/* 0x98230, UIManager::Switch(old, new) (thiscall): the manager keeps the screen on top at +4. Remembered so the
+ * keyboard can tell a menu (the pause menu too) from the race, whose screen is CGameWindow (vtable 0x4958E4), with
+ * CCountDownWindow (0x4BCC04) over it at the start; the vtables' RTTI names them. */
 static uint32_t g_ui;
 void hle_ForzaScreenSwitch(X86Ctx *c) {
     g_ui = c->ecx;
-    FORZA_ORIG_UI_SWITCH(c);
+    o_00098230(c);
 }
 
 /* a vtable's class from MSVC RTTI: the complete object locator sits at vtable-4, its type descriptor at +12, whose
@@ -595,22 +875,21 @@ const char *forza_screen(void) { return g_screen; }
 
 int forza_racing(void) { /* the race, or its countdown, on top (any thread) */
     uint32_t top = g_ui ? M32(g_ui + 4) : 0, vt = top ? M32(top) : 0;
-    return vt == FORZA_VTBL_GAME_WINDOW || vt == FORZA_VTBL_COUNTDOWN;
+    return vt == 0x4958E4 || vt == 0x4BCC04;
 }
 
 /* the race, its countdown, or its replay (CReplayOverlay over the race) while the replay's control bar is away: the
  * bar's top (+0x2A4, in 480 lines) slides up to 385 when shown and rests at 481 */
 int forza_race_view(void) {
     uint32_t top = g_ui ? M32(g_ui + 4) : 0, vt = top ? M32(top) : 0;
-    return vt == FORZA_VTBL_GAME_WINDOW || vt == FORZA_VTBL_COUNTDOWN ||
-           (vt == FORZA_VTBL_REPLAY_OVERLAY && MF32(top + 0x2A4) >= 480);
+    return vt == 0x4958E4 || vt == 0x4BCC04 || (vt == 0x4BEF3C && MF32(top + 0x2A4) >= 480);
 }
 
 /* the race, its countdown, or the pre-race screen over the track (CPreEventOverlay): pictures the game never keeps,
  * so a draw may go without a shader still compiling (render.c). Not replays, which may be photographed. */
 int forza_throwaway_view(void) {
     uint32_t top = g_ui ? M32(g_ui + 4) : 0, vt = top ? M32(top) : 0;
-    return vt == FORZA_VTBL_GAME_WINDOW || vt == FORZA_VTBL_COUNTDOWN || vt == FORZA_VTBL_PRE_EVENT;
+    return vt == 0x4958E4 || vt == 0x4BCC04 || vt == 0x4BDD1C;
 }
 
 int forza_menu_open(void) {
@@ -627,8 +906,17 @@ int forza_menu_open(void) {
             guest_heap_stats(&live, &htop, &hfree, &largest);
             fprintf(stderr, "[ui] top screen %08X %s (vtable %08X) at %llu ms; heap live %X top %X free %X largest %X\n",
                     top, g_screen, vt, (unsigned long long)GetTickCount64(), live, htop, hfree, largest);
+            guest_heap_log();
+            if (getenv("HEAPDUMP") && (!strcmp(g_screen, "CUILoadGame") || !strcmp(g_screen, "CPreEventOverlay") ||
+                                       !strcmp(g_screen, "CCountDownWindow") || !strcmp(g_screen, "CGameWindow") ||
+                                       !strcmp(g_screen, "CRaceResultsWindow"))) {
+                fprintf(stderr, "[heap] automatic full snapshot at %s\n", g_screen);
+                guest_heap_dump();
+            }
         }
     }
     last = top;
-    return vt != FORZA_VTBL_GAME_WINDOW && vt != FORZA_VTBL_COUNTDOWN;
+    return vt != 0x4958E4 && vt != 0x4BCC04;
 }
+
+

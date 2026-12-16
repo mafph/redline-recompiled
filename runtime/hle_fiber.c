@@ -85,7 +85,7 @@ void hle_CreateFiber(X86Ctx *c) {
     uint32_t size = ARG(0) ? ARG(0) : M32(g_xbe.base + 0x130);
     size = (size < 0x3000 ? 0x3000 : size + 0xFFF) & ~0xFFFu;
     /* a page of slack below the stack limit, where MmCreateKernelStack's guard page would be */
-    uint32_t top = guest_alloc(size + 0x1000, 16) + size + 0x1000, obj = top - 16;
+    uint32_t top = guest_alloc_kind(size + 0x1000, 16, GUEST_ALLOC_FIBER_STACK) + size + 0x1000, obj = top - 16;
     struct Fiber *f = new_fiber(obj, ARG(2), top, top - size);
     f->start = ARG(1);
     f->regs = *c;

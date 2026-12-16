@@ -17,6 +17,12 @@
 - The launcher recognizes the supported USA Rev 1 and World game executables and builds for the detected edition.
   Switching editions rebuilds with that edition's address profile.
 
+### New
+- Custom music: open Custom music in the launcher's Settings, select multiple .mp3 or .wma songs, then convert
+  them together. The launcher downloads the LGPL FFmpeg build here when needed and writes one Xbox WMA v8 file per
+  song (44.1 kHz stereo, 128 kb/s), listed separately under one soundtrack so Forza can skip between them. Source
+  files stay untouched; the game does not need to download FFmpeg at startup.
+
 ## 0.3.0 Alpha (2026-11-12)
 
 ### New
@@ -56,7 +62,7 @@
 - The launcher's Settings has two tabs, Picture and Game & sound (LB / RB or Tab switch them), and every setting of
   the game's Recomp Settings: Button prompts and Texture dump were in the game's menu only.
 - Achievements now pop up the way the Xbox 360 showed them, in Redline's colours: at the bottom of the screen a red
-  ring with the emblem pops up, a bar opens out of it with "Achievement unlocked" and the name, and it closes back
+  ring with the emblem pops up, a bar opens out of it with 'Achievement unlocked' and the name, and it closes back
   after 4 seconds. Each one plays the opening of the game's own fanfare, read from your disc.
 
 ### Fixed
@@ -75,13 +81,13 @@
 - On PCs with few CPU cores, loading the texture pack and preparing graphics in the background no longer competes
   with the game itself, which caused some of the stutters in races as new scenery came in.
 - The keyboard's racing keys now do what their names say in every controller layout of the game's Controller
-  Options. With a layout other than the default, they used to do another layout's job: with "Shift on A/B Buttons",
+  Options. With a layout other than the default, they used to do another layout's job: with 'Shift on A/B Buttons',
   E (gear up) shifted down and Space (handbrake) shifted up. Controllers were already right.
-- The launcher says at once whether a disc image or folder is the right one, as soon as you choose it ("the right
-  disc", or what it is instead: another release of Forza Motorsport with its version, another game by name, a damaged
+- The launcher says at once whether a disc image or folder is the right one, as soon as you choose it ('the right
+  disc', or what it is instead: another release of Forza Motorsport with its version, another game by name, a damaged
   or modified copy, or no Xbox disc at all). Build with a wrong one stops within seconds with the same words; it used
   to download the build tools and unpack all 3.6 GB first, then report only a checksum. (#1)
-- After an update, the launcher builds the game again ("Update your build") before Play. It used to go on playing
+- After an update, the launcher builds the game again ('Update your build') before Play. It used to go on playing
   the game built by the earlier version, so the game's own fixes and features never arrived and its corner showed
   the old version number. (#25)
 - A car you own could get a blank picture (a grey box with a black band) in the bar under the cars: the game draws
@@ -91,17 +97,17 @@
 ## 0.2.3 Alpha (2026-11-11)
 
 ### Fixed
-- Build no longer stops at "not an XDVDFS image" with a full-disc dump of the game (the kind Redump makes, with the
+- Build no longer stops at 'not an XDVDFS image' with a full-disc dump of the game (the kind Redump makes, with the
   disc's video partition first): the launcher finds the game in it, as in the smaller XISO kind. (#23)
 
 ## 0.2.2 Alpha (2026-11-11)
 
 ### Fixed
-- Build no longer stops with "The download failed (error 800C0008)" on PCs where the browser downloads fine: when
+- Build no longer stops with 'The download failed (error 800C0008)' on PCs where the browser downloads fine: when
   Windows' download fails, the launcher tries again with curl (built into Windows). If that fails too, it names the
   file to download in your browser, and Build takes it from your Downloads folder. The update check uses curl the
   same way, so those PCs are told about new versions too. (#22)
-- While the launcher downloads a build tool that way, the build card shows how far it has got ("5 of 82 MB").
+- While the launcher downloads a build tool that way, the build card shows how far it has got ('5 of 82 MB').
 
 ## 0.2.1 Alpha (2026-11-10)
 
@@ -141,15 +147,15 @@
   update from it, unzip this version into that folder.)
 
 ### Fixed
-- The build no longer runs out of memory ("C1002: compiler is out of heap space") on PCs with 16 GB of RAM or
+- The build no longer runs out of memory ('C1002: compiler is out of heap space') on PCs with 16 GB of RAM or
   less. One of the generated files needed 65 GB to compile; now the whole compile needs about 3 GB.
   (#2, #3, #8, #16)
-- The build no longer stops with "No such file or directory: analysis\Forza.functions.json" after you choose the
+- The build no longer stops with 'No such file or directory: analysis\Forza.functions.json' after you choose the
   disc image with the launcher's file picker. (#5, #9)
-- "cl not found on the MSVC PATH": the build notices when Visual Studio was installed, updated or repaired after a
+- 'cl not found on the MSVC PATH': the build notices when Visual Studio was installed, updated or repaired after a
   failed try. If Visual Studio's setup still fails, the log now shows its own message. (#18)
-- In the launcher's Settings, the â€¹ arrow now steps a setting back; it used to step it forward. (#6)
-- At 720p the game no longer crashes to the desktop ("guest heap exhausted") while loading a race after one or
+- In the launcher's Settings, the ‹ arrow now steps a setting back; it used to step it forward. (#6)
+- At 720p the game no longer crashes to the desktop ('guest heap exhausted') while loading a race after one or
   more races. (#17)
 - The bumper and hood camera views in a race showed only the rear-view mirror on a black screen; they now show the
   road.

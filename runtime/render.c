@@ -241,7 +241,7 @@ static DWORD WINAPI window_thread(void *ready) {
     if (x != CW_USEDEFAULT) x += r.left, y += r.top; /* the frame around that place */
     g_hwnd = CreateWindowA("RedlineRecompiled", RECOMP_NAME " " RECOMP_VERSION, WS_OVERLAPPEDWINDOW | (test ? 0 : WS_VISIBLE),
                            x, y, r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
-    if (g_hwnd && test) ShowWindow(g_hwnd, SW_SHOWNOACTIVATE);
+    if (g_hwnd && test) ShowWindow(g_hwnd, getenv("TESTMINIMIZED") ? SW_SHOWMINNOACTIVE : SW_SHOWNOACTIVATE);
     if (g_hwnd && !test && cfg_get("FULLSCREEN", "fullscreen", 0)) set_fullscreen(g_hwnd, 1);
     SetEvent((HANDLE)ready);
     MSG m;

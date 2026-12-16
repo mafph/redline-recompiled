@@ -689,6 +689,21 @@ Not for 0.1: Xbox Live (never), System Link, DES.
        My Cars and the new icon show the painted Acura with its dark grille. Not compared side by side: the shine
        itself. A car painted before keeps its blank layers until painted again. READBACKDUMP=1 saves each target
        read back as build/rb_<address>.bmp.
+  - **#29 Rio daytime tunnel too dark** (Marco, 2026-12-15/16): multiple asset/lightmap edits, including
+    `tunnelgroundlightingmap`, gave pavement pop-in and black patches; reverting those assets removed the artifacts.
+    A renderer clear change raised a 640x480 `0x3F3F3F` clear to `0xB0B0B0`. Logs confirmed that the clear
+    matched targets `0296C000` and `02CF0000`, and road draws sampled those targets in texture unit 2. It had no
+    visible effect: these are reused screen targets, and the daytime shadow pass overwrites the clear. A shader
+    multiplier on every draw sampling those targets made the whole render pass brighter. Restricting it to larger
+    triangle meshes was not verified as a useful tunnel fix; the owner then reported the image sparkling after
+    several renderer experiments. All renderer experiments were reverted on 2026-12-16. The asset edits and
+    generated mod were already removed. No working fix. For a future attempt, first identify a separate road-light
+    surface or the exact road material/pass, then apply localized lighting there; do not brighten the reused screen
+    target or all draws that sample it. Track detection through the current achievement file hook returned `?` in
+    race logs, so it is not reliable for scoping a Rio-only renderer change. A follow-up daytime race trace found
+    several 3D textures but no 128x128x8 DXT5 headlight volume (the volume used by the night road-light pass).
+    The game therefore does not appear to submit its native headlight draw during daytime. A button binding alone
+    cannot enable it; this would need a new draw path or a way to make the game submit that pass.
   - **#27 "Steering wheel not working"** (2026-11-12, a Fanatec CSWB V2; the owner answered that wheels are planned):
     input is XInput only (hle_xinput.c), so DirectInput wheels are not seen. On the roadmap: "Steering wheels" below.
   - **C1002, compiler out of heap in pass 2** (#2, #3, #8, #16; Visual Studio 2026 and Build Tools 2022, 16 GB RAM,
@@ -1560,3 +1575,20 @@ Not for 0.1: Xbox Live (never), System Link, DES.
 2. **Input**: replace XPP's XInitDevices / XGetDevices / XInputOpen / XInputGetState with host input; then drop
    the zeroed-USB shortcut.
 3. **Audio**: DSOUND/XACT at the API level; Bink via a host decoder.
+
+## Custom soundtrack (work in progress)
+
+The launcher's `Custom music` setting opens a submenu to select multiple `.mp3` or `.wma` songs and convert them
+together. If needed, that menu downloads the LGPL shared Windows FFmpeg build and verifies its checksum before
+extracting it under `build/ffmpeg`; game startup never downloads it. The converter keeps each selected song as its own
+Xbox dashboard WMA v8 file (44.1 kHz stereo, 128 kb/s). At startup, `soundtrack_sync` sorts those files by filename,
+copies them under
+`hdd/Partition1/TDATA/fffe0000/music`, and generates `ST.DB` with one soundtrack and multiple song entries. Song groups
+contain six tracks, allowing Forza's skip control to advance between songs while showing one playlist. The source files
+are never renamed or modified. Media Foundation reads each source track's duration for the database; the database is
+replaced atomically only after writing succeeds.
+
+The format layout and magics follow [the Xbox Soundtrack Format notes](https://gist.github.com/root670/4166bcfc1586b2247ebd87e499e9a861),
+including the observed 0xCA00 start for the song-group table and its zero-based group indexes. The first generated
+soundtrack is stored in folder `0000`. Runtime compilation passed; verify the soundtrack menu, title display, and
+playback in-game before treating this feature as complete.
