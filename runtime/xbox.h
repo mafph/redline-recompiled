@@ -50,6 +50,7 @@ enum {
 };
 uint32_t guest_alloc(uint32_t size, uint32_t align);
 uint32_t guest_alloc_kind(uint32_t size, uint32_t align, unsigned kind);
+uint32_t guest_alloc_virtual(uint32_t size, uint32_t page_size, int top_down, int zero);
 uint32_t guest_free(uint32_t va);       /* returns the freed block's size, 0 if va is not a block */
 uint32_t guest_block_size(uint32_t va); /* 0 if va is not a block */
 void guest_alloc_selftest(void);

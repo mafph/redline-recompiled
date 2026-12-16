@@ -293,12 +293,22 @@ static void hang_report(void) {
 
 static DWORD WINAPI watchdog_proc(void *p) {
     thread_name("watchdog");
+    char repo_heap[MAX_PATH] = "";
+    if (GetModuleFileNameA(NULL, repo_heap, MAX_PATH)) {
+        char *slash = strrchr(repo_heap, '\\');
+        if (slash) *slash = 0; /* exe directory */
+        slash = strrchr(repo_heap, '\\');
+        if (slash) *slash = 0; /* isolated run root; its parent is the repository build directory */
+        slash = strrchr(repo_heap, '\\');
+        if (slash) *slash = 0; /* repository root */
+        strncat(repo_heap, "\\build\\heap.now", sizeof repo_heap - strlen(repo_heap) - 1);
+    }
     ULONGLONG due = p ? GetTickCount64() + 1000ull * (uintptr_t)p : ~0ull;
     for (;;) {
         Sleep(1000);
         if (DeleteFileA("build/prof.now")) profile_run(5);
         memwatch_poll();
-        if (DeleteFileA("build/heap.now")) { /* a consistent full snapshot of guest heap holes and live blocks */
+        if (DeleteFileA("build/heap.now") || (repo_heap[0] && DeleteFileA(repo_heap))) { /* consistent full heap map */
             fprintf(stderr, "[heap] on-demand dump requested\n");
             gil_acquire();
             guest_heap_dump();
@@ -371,6 +381,7 @@ static DWORD WINAPI thread_proc(void *p) {
     ThreadStart *ts = p;
     thread_name("guest %08X", ts->start_routine);
     X86Ctx *c = &ts->ctx;
+    uint32_t thread = current_thread(c), stack = M32(c->fs_base + 8);
     gil_acquire();
     uint32_t target;
     if (ts->system_routine) { /* SystemRoutine(StartRoutine, StartContext), stdcall */
@@ -383,6 +394,9 @@ static DWORD WINAPI thread_proc(void *p) {
     }
     PUSH32(0);
     run_guest(c, target);
+    fprintf(stderr, "[thread-stack] exit tid=%08X thread=%08X stack=%08X size=%X\n", GetCurrentThreadId(), thread,
+            stack, guest_block_size(stack));
+    guest_free(stack);
     gil_release();
     free(ts);
     return 0;
@@ -406,7 +420,8 @@ static uint32_t k_PsCreateSystemThreadEx(X86Ctx *c, const uint32_t *a) {
     M32(thread + 0x1F0) = (uint32_t)(uintptr_t)h; /* host handle stashed in an unused KTHREAD tail slot */
     if (a[0]) M32(a[0]) = thread;
     if (a[4]) M32(a[4]) = tid;
-    fprintf(stderr, "[thread] created %08X start=%08X ctx=%08X sys=%08X%s\n", thread, a[5], a[6], a[9],
+    fprintf(stderr, "[thread] created %08X start=%08X ctx=%08X sys=%08X stack=%08X size=%X%s\n", thread, a[5], a[6], a[9],
+            M32(ts->ctx.fs_base + 8), stack,
             (uint8_t)a[7] ? " (suspended)" : "");
     return STATUS_SUCCESS;
 }

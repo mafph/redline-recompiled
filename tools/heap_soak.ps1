@@ -11,7 +11,8 @@ param(
     [ValidateRange(1, 4)][int]$RenderScale = 2,
     [ValidateRange(0, 3)][int]$Upscaler = 1,
     [ValidateRange(1, 1440)][int]$TimeoutMinutes = 240,
-    [ValidateRange(2, 60)][int]$MenuRepeatSeconds = 3
+    [ValidateRange(2, 60)][int]$MenuRepeatSeconds = 3,
+    [switch]$ManualDrive
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,13 +44,19 @@ $ini = Join-Path $sourceBuild 'recomp.ini'
 if (Test-Path -LiteralPath $ini) { Copy-Item -LiteralPath $ini -Destination $runBuild }
 Get-ChildItem -LiteralPath $sourceGame -File | Copy-Item -Destination $runGame
 New-Item -ItemType Junction -Path (Join-Path $runGame 'media') -Target $media | Out-Null
+$sourceHdd = Join-Path $repo 'hdd'
+if (Test-Path -LiteralPath $sourceHdd) {
+    Copy-Item -LiteralPath $sourceHdd -Destination (Join-Path $runRoot 'hdd') -Recurse
+    Write-Host 'Copied existing hdd saves into this isolated run.'
+}
 
 $keyFile = Join-Path $runRoot 'testkeys.txt'
 $logFile = Join-Path $runBuild 'redline.log'
 [IO.File]::WriteAllText($keyFile, '', [Text.Encoding]::ASCII)
 
 $settings = @{
-    AUTODRIVE = '1'
+    HEAPDUMP = '1'
+    HEAPSTOP = '1'
     UILOG = '1'
     TESTKEYS = $keyFile
     VIDEOMODE = "$VideoMode"
@@ -58,6 +65,12 @@ $settings = @{
     FRAMERATE = '60'
     ULTRAWIDE = '0'
     WIDESCREEN = '1'
+    MUTE = '1'
+}
+if (!$ManualDrive) {
+    $settings.AUTODRIVE = '1'
+    $settings.NO_CONTROLLER = '1'
+    $settings.TESTMINIMIZED = '1'
 }
 $oldEnvironment = @{}
 foreach ($name in $settings.Keys) {
@@ -118,6 +131,7 @@ try {
     $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
     Write-Host "Heap soak run: $runRoot"
     Write-Host "Settings: video=$VideoMode render=$RenderScale upscaler=$Upscaler fps=60; target races=$Races"
+    if ($ManualDrive) { Write-Host 'Manual driving enabled; menu automation and heap snapshots remain active.' }
 
     while (!$process.HasExited -and (Get-Date) -lt $deadline) {
         foreach ($line in (Read-NewLogLines)) {
@@ -159,7 +173,7 @@ try {
             $newScreen = $screenKey -ne $actionedScreen
             if (!$loading -and $stable -and ($newScreen -or $repeatDue)) {
                 if ($results -and $racesCompleted -ge $Races) { break }
-                Write-Host "Confirming default menu action on $($currentScreen.Class)"
+                Write-Host "Confirming menu action on $($currentScreen.Class)"
                 $lastActionAt = Get-Date
                 $actionedScreen = $screenKey
                 Set-TestKey 13

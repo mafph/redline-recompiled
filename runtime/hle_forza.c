@@ -45,7 +45,7 @@ void hle_ForzaDisplayModeSupported(X86Ctx *c) {
  * per frame itself: the game rebuilds
  * its presentation interval from that, and a slow frame then locked it to every third vblank. */
 int g_vblank_hz = 60; /* the emulated vblank's rate (thread.c) */
-static int g_fps, g_autodrive;
+static int g_fps, g_autodrive, g_autodrive_fast;
 
 /* FRAME RATE AUTO: the refresh rate of the screen the window opens on, so each frame is on screen for one refresh (60
  * a second on a 144 Hz screen without G-Sync / FreeSync showed each for 2 and 3 refreshes in turn: a judder). Windows
@@ -334,6 +334,8 @@ void forza_init(void) {
     if (g_fps > 60) g_vblank_hz = g_fps;
     if (g_fps != 30) M32(0x554F24u) = 1; /* before the game builds its presentation interval from it */
     g_autodrive = getenv("AUTODRIVE") != NULL;
+    g_autodrive_fast = g_autodrive && getenv("AUTODRIVE_FAST") != NULL;
+    if (g_autodrive_fast) fprintf(stderr, "[forza] AUTODRIVE_FAST: one presentation per vblank, normal 60 Hz simulation step\n");
     /* ULTRAWIDE: the camera's aspect (0x554F00) comes from these, 16:9 and split-screen's 32:9 (0x95A54, 0x1DA9C0);
      * the game keeps the vertical view and sees more to the sides. The showroom's (0x33AB9E: viewport width / height
      * x 0x495CD4, the 4:3 aspect, which is how much wider a 16:9 screen shows a pixel than 640x480 does) too; the
@@ -574,6 +576,9 @@ void forza_vblank(void) {
     static uint32_t shown, vblanks;
     if (g_fps == 30) return;
     uint32_t now = nv2a_display();
+    /* Test-only pacing experiment: retain Forza's normal two-vblank simulation step, but ask D3D
+     * to present on every vblank. This can shorten automated races without virtualizing host clocks. */
+    if (g_autodrive_fast) M32(0x5DA300u) = 0x80000001u; /* ONE_OR_IMMEDIATE */
     vblanks++;
     if (now != shown) { /* a new frame on screen: the next ones step as long as it took (at most 4 vblanks: loads) */
         if (shown) M32(0x554F30u) = g_vblank_hz / (vblanks < 4 ? vblanks : 4); /* 60, 120, 144: whole numbers */
@@ -902,6 +907,12 @@ int forza_menu_open(void) {
             fprintf(stderr, "[ui] top screen %08X %s (vtable %08X) at %llu ms; heap live %X top %X free %X largest %X\n",
                     top, g_screen, vt, (unsigned long long)GetTickCount64(), live, htop, hfree, largest);
             guest_heap_log();
+            if (getenv("HEAPDUMP") && (!strcmp(g_screen, "CUILoadGame") || !strcmp(g_screen, "CPreEventOverlay") ||
+                                       !strcmp(g_screen, "CCountDownWindow") || !strcmp(g_screen, "CGameWindow") ||
+                                       !strcmp(g_screen, "CRaceResultsWindow"))) {
+                fprintf(stderr, "[heap] automatic full snapshot at %s\n", g_screen);
+                guest_heap_dump();
+            }
         }
     }
     last = top;
