@@ -384,11 +384,11 @@ static uint16_t accel_slip_rumble(float slip) {
 static uint32_t g_trigger_player_car;
 static uint32_t g_trigger_seen_base[32];
 /* The game's own four-wheel slip pass (0x2C410): aggregate its result once per four wheels. */
-extern GuestFn o_0002C410;
+extern GuestFn FORZA_ORIG_WHEEL_SLIP;
 void hle_ForzaWheelSlip(X86Ctx *c) {
     uint32_t base = ARG(0), wheel = ARG(1), result_ctx = c->ecx;
     int trace = getenv("TRIGGERTRACE") != NULL;
-    o_0002C410(c);
+    FORZA_ORIG_WHEEL_SLIP(c);
 
     /* The candidate wheel-physics object links back to the player's CCar at +0x3250.
      * AI cars have different CCar pointers here, so only this object's slip may rumble. */
@@ -513,10 +513,10 @@ void hle_ForzaWheelSlip(X86Ctx *c) {
     }
 }
 static uint32_t g_auto_car, g_auto_ai; /* the player's car and its AI during 0xB0A50 */
-extern GuestFn o_000B0A50;
+extern GuestFn FORZA_ORIG_CAR_DRIVERS;
 void hle_ForzaCarDrivers(X86Ctx *c) {
     uint32_t car = M32(c->esp + 4), human = M32(car + 0x40), ai = M32(car + 0x44);
-    int is_player = human && M32(human) == 0x4902A4u;
+    int is_player = human && M32(human) == FORZA_HUMAN_DRIVER_VTBL;
     if (is_player && g_trigger_player_car != car) {
         if (getenv("TRIGGERTRACE")) fprintf(stderr, "[trigger] player-car=%08X\n", car);
         g_trigger_player_car = car;
@@ -525,21 +525,21 @@ void hle_ForzaCarDrivers(X86Ctx *c) {
     achieve_car(car, is_player);
     if (is_player && !forza_racing()) input_set_trigger_rumble(0, 0, 0);
     if (!g_autodrive || !is_player || !ai) { /* CHumanDriver's vtable */
-        o_000B0A50(c);
+        FORZA_ORIG_CAR_DRIVERS(c);
         return;
     }
     g_auto_car = car, g_auto_ai = ai;
     M32(car + 0x44) = 0;
-    o_000B0A50(c);
+    FORZA_ORIG_CAR_DRIVERS(c);
     M32(car + 0x44) = ai;
     g_auto_car = g_auto_ai = 0;
 }
 
-extern GuestFn o_000597E0;
+extern GuestFn FORZA_ORIG_HUMAN_CONTROLS;
 void hle_ForzaHumanControls(X86Ctx *c) {
     uint32_t self = c->ecx, car = M32(self + 0x18), ai = car && car == g_auto_car ? g_auto_ai : 0;
     if (!ai) {
-        o_000597E0(c);
+        FORZA_ORIG_HUMAN_CONTROLS(c);
         return;
     }
     uint32_t ctl = M32(c->esp + 4), arg = M32(c->esp + 8), mode = M32(ai + 0x64); /* return address, the controls, the
@@ -565,10 +565,10 @@ void hle_ForzaHumanControls(X86Ctx *c) {
  * surface; once D3D has waited for the GPU, a level 0 the game rendered to is copied back from its host target
  * (render.c), which is all that was ever drawn. Data (+4) is the surface's physical address. */
 void render_readback(uint32_t addr, uint32_t fmt, uint32_t size);
-extern GuestFn o_003BFCA0;
+extern GuestFn FORZA_ORIG_LOCK_2D_SURFACE;
 void hle_Lock2DSurface(X86Ctx *c) {
     uint32_t p = ARG(0), level = ARG(1);
-    o_003BFCA0(c);
+    FORZA_ORIG_LOCK_2D_SURFACE(c);
     if (!level) render_readback(M32(p + 4), M32(p + 0xC), M32(p + 0x10));
 }
 
@@ -581,7 +581,7 @@ void forza_vblank(void) {
     if (g_autodrive_fast) M32(0x5DA300u) = 0x80000001u; /* ONE_OR_IMMEDIATE */
     vblanks++;
     if (now != shown) { /* a new frame on screen: the next ones step as long as it took (at most 4 vblanks: loads) */
-        if (shown) M32(0x554F30u) = g_vblank_hz / (vblanks < 4 ? vblanks : 4); /* 60, 120, 144: whole numbers */
+        if (shown) M32(FORZA_REFRESH_RATE) = g_vblank_hz / (vblanks < 4 ? vblanks : 4); /* 60, 120, 144: whole numbers */
         shown = now, vblanks = 0;
     }
 }
@@ -593,9 +593,9 @@ void forza_vblank(void) {
  * recomp.ini, starts waiting for a new key, or opens a page; one that returns no screen is taken as a return to this
  * one. Menu text is a LocString {own text, -, string table 0x5BB308, u16 id} resolved by the table's Lookup (0x340C0)
  * whenever it is drawn, so ids from 0xF000 up are answered here, with the values as saved. */
-extern GuestFn o_000340C0; /* lifted originals */
-extern GuestFn o_0035B040;
-extern GuestFn o_00098230;
+extern GuestFn FORZA_ORIG_STRING_LOOKUP; /* lifted originals */
+extern GuestFn FORZA_ORIG_MAIN_MENU;
+extern GuestFn FORZA_ORIG_UI_SWITCH;
 
 #define STRINGS 0x5BB308u /* the UI string table */
 #define MY_ID 0xF000u     /* 0: entry and title, 1: its description, then label and description per row
@@ -742,7 +742,7 @@ void hle_ForzaStringLookup(X86Ctx *c) { /* StringTable::Lookup(id) (thiscall) ->
     enum { CHARS = 256 };
     uint32_t id = ARG(0) & 0xFFFF;
     if (id < MY_ID || id >= MY_ID + SLOTS) {
-        o_000340C0(c);
+        FORZA_ORIG_STRING_LOOKUP(c);
         return;
     }
     static uint32_t buf;
@@ -810,11 +810,12 @@ static uint32_t make_screen(X86Ctx *c, int screen) {
     uint32_t title = MY_ID;
     for (int r = 0; r < g_nrows; r++)
         if (g_rows[r].kind == R_PAGE && g_rows[r].i == screen) title = MY_ID + 2 + 2 * r;
-    uint32_t a[6] = {0, locstr(0, title), 0x4AC840 /* ico_main_options.xpr */, 0x4AC868 /* bkgd_OP_main.xpr */,
-                     locstr(1, 0), 0x4A4708 /* "UIFullScreenMenu" */};
+    uint32_t a[6] = {0, locstr(0, title), FORZA_MENU_ICON_BUNDLE, FORZA_MENU_BACKGROUND,
+                     locstr(1, 0), FORZA_MENU_CLASS_STRING};
     c->ecx = s;
-    guest_call(c, 0x199250, 6, a);
-    M32(s) = 0x4AC7C4, M32(s + 0x28) = 0x4AC74C, M32(s + 0xE0) = 0x4AC744, M32(s + 0xE4) = 0x4AC73C;
+    guest_call(c, FORZA_ADDR_MENU_CTOR, 6, a);
+    M32(s) = FORZA_MENU_VTBL_PRIMARY, M32(s + 0x28) = FORZA_MENU_VTBL_28,
+    M32(s + 0xE0) = FORZA_MENU_VTBL_E0, M32(s + 0xE4) = FORZA_MENU_VTBL_E4;
     M8(s + 0x2158) = 0;
     for (int r = 0; r < g_nrows; r++)
         if (g_rows[r].screen == screen) {
@@ -842,7 +843,7 @@ static void achievements_screen(X86Ctx *c) {
 }
 
 void hle_ForzaMainMenu(X86Ctx *c) { /* MainMenu::MainMenu(arg) (thiscall), then our items after OPTIONS */
-    o_0035B040(c);
+    FORZA_ORIG_MAIN_MENU(c);
     uint32_t screen = c->eax;
     build_rows();
     add_item(c, screen, MY_ID + 2 + 2 * ACH_ROW, 8 /* the OPTIONS icon of ico_Main.xpr */, achievements_screen);
@@ -852,12 +853,12 @@ void hle_ForzaMainMenu(X86Ctx *c) { /* MainMenu::MainMenu(arg) (thiscall), then 
 }
 
 /* 0x98230, UIManager::Switch(old, new) (thiscall): the manager keeps the screen on top at +4. Remembered so the
- * keyboard can tell a menu (the pause menu too) from the race, whose screen is CGameWindow (vtable 0x4958E4), with
- * CCountDownWindow (0x4BCC04) over it at the start; the vtables' RTTI names them. */
+ * keyboard can tell a menu (the pause menu too) from the race, whose screen is CGameWindow (vtable FORZA_VTBL_GAME_WINDOW), with
+ * CCountDownWindow (FORZA_VTBL_COUNTDOWN) over it at the start; the vtables' RTTI names them. */
 static uint32_t g_ui;
 void hle_ForzaScreenSwitch(X86Ctx *c) {
     g_ui = c->ecx;
-    o_00098230(c);
+    FORZA_ORIG_UI_SWITCH(c);
 }
 
 /* a vtable's class from MSVC RTTI: the complete object locator sits at vtable-4, its type descriptor at +12, whose
@@ -875,21 +876,22 @@ const char *forza_screen(void) { return g_screen; }
 
 int forza_racing(void) { /* the race, or its countdown, on top (any thread) */
     uint32_t top = g_ui ? M32(g_ui + 4) : 0, vt = top ? M32(top) : 0;
-    return vt == 0x4958E4 || vt == 0x4BCC04;
+    return vt == FORZA_VTBL_GAME_WINDOW || vt == FORZA_VTBL_COUNTDOWN;
 }
 
 /* the race, its countdown, or its replay (CReplayOverlay over the race) while the replay's control bar is away: the
  * bar's top (+0x2A4, in 480 lines) slides up to 385 when shown and rests at 481 */
 int forza_race_view(void) {
     uint32_t top = g_ui ? M32(g_ui + 4) : 0, vt = top ? M32(top) : 0;
-    return vt == 0x4958E4 || vt == 0x4BCC04 || (vt == 0x4BEF3C && MF32(top + 0x2A4) >= 480);
+    return vt == FORZA_VTBL_GAME_WINDOW || vt == FORZA_VTBL_COUNTDOWN ||
+           (vt == FORZA_VTBL_REPLAY_OVERLAY && MF32(top + 0x2A4) >= 480);
 }
 
 /* the race, its countdown, or the pre-race screen over the track (CPreEventOverlay): pictures the game never keeps,
  * so a draw may go without a shader still compiling (render.c). Not replays, which may be photographed. */
 int forza_throwaway_view(void) {
     uint32_t top = g_ui ? M32(g_ui + 4) : 0, vt = top ? M32(top) : 0;
-    return vt == 0x4958E4 || vt == 0x4BCC04 || vt == 0x4BDD1C;
+    return vt == FORZA_VTBL_GAME_WINDOW || vt == FORZA_VTBL_COUNTDOWN || vt == FORZA_VTBL_PRE_EVENT;
 }
 
 int forza_menu_open(void) {
@@ -916,7 +918,7 @@ int forza_menu_open(void) {
         }
     }
     last = top;
-    return vt != 0x4958E4 && vt != 0x4BCC04;
+    return vt != FORZA_VTBL_GAME_WINDOW && vt != FORZA_VTBL_COUNTDOWN;
 }
 
 
