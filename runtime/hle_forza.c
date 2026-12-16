@@ -901,6 +901,7 @@ int forza_menu_open(void) {
             guest_heap_stats(&live, &htop, &hfree, &largest);
             fprintf(stderr, "[ui] top screen %08X %s (vtable %08X) at %llu ms; heap live %X top %X free %X largest %X\n",
                     top, g_screen, vt, (unsigned long long)GetTickCount64(), live, htop, hfree, largest);
+            guest_heap_log();
         }
     }
     last = top;

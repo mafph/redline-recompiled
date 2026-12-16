@@ -175,7 +175,7 @@ uint32_t thread_env_init(X86Ctx *c, uint32_t stack_size, uint32_t tls_size) {
     uint32_t kpcr = kernel_alloc(0x400);
     uint32_t thread = kernel_alloc(0x200); /* KTHREAD; its DISPATCHER_HEADER signals on exit */
     obj_init(thread, OBJ_THREAD, 4, 0);
-    uint32_t stack = guest_alloc(stack_size, 4096);
+    uint32_t stack = guest_alloc_kind(stack_size, 4096, GUEST_ALLOC_THREAD_STACK);
 
     /* TLS: the game reads [fs:4][tls_index] for its block, so fs:4 holds a one-slot array */
     uint32_t tls_block = 0, tls_slots = kernel_alloc(16);
@@ -183,7 +183,7 @@ uint32_t thread_env_init(X86Ctx *c, uint32_t stack_size, uint32_t tls_size) {
         uint32_t start = M32(g_xbe.tls_dir), end = M32(g_xbe.tls_dir + 4);
         uint32_t index_va = M32(g_xbe.tls_dir + 8), zero_fill = M32(g_xbe.tls_dir + 16);
         uint32_t need = end - start + zero_fill;
-        tls_block = guest_alloc((tls_size > need ? tls_size : need) + 16, 16);
+        tls_block = guest_alloc_kind((tls_size > need ? tls_size : need) + 16, 16, GUEST_ALLOC_THREAD_TLS);
         if (end > start) memcpy(g_mem + tls_block, g_mem + start, end - start);
         if (index_va) M32(index_va) = 0;
     }
