@@ -105,6 +105,7 @@ $process = $null
 $racesStarted = 0
 $racesCompleted = 0
 $inRace = $false
+$raceCounted = $false
 $currentScreen = $null
 $actionedScreen = ''
 $screenChangedAt = Get-Date
@@ -126,19 +127,23 @@ try {
                 $currentScreen = [pscustomobject]@{ Top = $top; Class = $class; Vtable = $vtable }
                 $screenChangedAt = Get-Date
                 if ($vtable -in @('004958E4', '004BCC04')) {
-                    if (!$inRace) {
+                    if ($vtable -eq '004BCC04' -and !$raceCounted) {
                         $racesStarted++
                         Write-Host "Race $racesStarted started ($class, vtable $vtable)"
+                        $raceCounted = $true
                     }
                     $inRace = $true
                 } elseif ($class -match 'CRaceResultsWindow') {
-                    if ($inRace) { $racesCompleted++; $inRace = $false }
+                    if ($inRace) { $racesCompleted++; $inRace = $false; $raceCounted = $false }
                     Write-Host "Race $racesCompleted completed ($class)"
                 }
             }
         }
 
-        if ($currentScreen -and !$inRace) {
+        # CGameWindow is already on top before the player confirms the track's CPreEventOverlay.
+        # That overlay is the start prompt and must receive Enter even though the game view is active.
+        $startPrompt = $currentScreen -and $currentScreen.Class -match '^CPreEventOverlay'
+        if ($currentScreen -and (!$inRace -or $startPrompt)) {
             $loading = $currentScreen.Class -match 'LoadGame|Loading'
             $results = $currentScreen.Class -match 'CRaceResultsWindow'
             $stable = ((Get-Date) - $screenChangedAt).TotalSeconds -ge 2
