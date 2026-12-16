@@ -11,7 +11,7 @@ param(
     [ValidateRange(1, 4)][int]$RenderScale = 2,
     [ValidateRange(0, 3)][int]$Upscaler = 1,
     [ValidateRange(1, 1440)][int]$TimeoutMinutes = 240,
-    [ValidateRange(2, 60)][int]$MenuRepeatSeconds = 12
+    [ValidateRange(2, 60)][int]$MenuRepeatSeconds = 3
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,6 +55,7 @@ $settings = @{
     VIDEOMODE = "$VideoMode"
     RENDERSCALE = "$RenderScale"
     FSR = "$Upscaler"
+    FRAMERATE = '60'
     ULTRAWIDE = '0'
     WIDESCREEN = '1'
 }
@@ -116,7 +117,7 @@ try {
     $process = Start-Process -FilePath $gameExe -ArgumentList $arguments -WorkingDirectory $runRoot -PassThru
     $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
     Write-Host "Heap soak run: $runRoot"
-    Write-Host "Settings: video=$VideoMode render=$RenderScale upscaler=$Upscaler; target races=$Races"
+    Write-Host "Settings: video=$VideoMode render=$RenderScale upscaler=$Upscaler fps=60; target races=$Races"
 
     while (!$process.HasExited -and (Get-Date) -lt $deadline) {
         foreach ($line in (Read-NewLogLines)) {
