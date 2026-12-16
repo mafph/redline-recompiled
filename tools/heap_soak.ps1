@@ -127,15 +127,21 @@ try {
                 $vtable = $Matches[3].ToUpperInvariant()
                 $currentScreen = [pscustomobject]@{ Top = $top; Class = $class; Vtable = $vtable }
                 $screenChangedAt = Get-Date
-                if ($vtable -in @('004958E4', '004BCC04')) {
-                    if ($vtable -eq '004BCC04' -and !$raceCounted) {
+                if ($vtable -eq '004BCC04') {
+                    if (!$raceCounted) {
                         $racesStarted++
                         Write-Host "Race $racesStarted started ($class, vtable $vtable)"
                         $raceCounted = $true
                     }
                     $inRace = $true
+                } elseif ($vtable -eq '004958E4') {
+                    # CGameWindow also appears on the pre-race backdrop and after race results.
+                    # Only keep it in the race phase if this run already saw the countdown.
+                    if ($raceCounted) { $inRace = $true }
                 } elseif ($class -match 'CRaceResultsWindow') {
-                    if ($inRace) { $racesCompleted++; $inRace = $false; $raceCounted = $false }
+                    if ($raceCounted) { $racesCompleted++ }
+                    $inRace = $false
+                    $raceCounted = $false
                     Write-Host "Race $racesCompleted completed ($class)"
                 }
             }
