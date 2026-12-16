@@ -112,3 +112,29 @@ Alternative considered: Strip `MEM_LARGE_PAGES` from type flags entirely. Curren
 - 4K alignment is the standard Windows allocation granularity
 - Can be disabled via `VM_FORZA_4B8_FIX=0` if issues arise
 - Soak test framework exists for continued validation
+
+### Risk Assessment: Current Implementation (Fix Always Enabled)
+
+**Changes from previous opt-in design:**
+- `VM_FORZA_4B8_FIX` environment variable check removed (commit f3b2994)
+- Fix now triggers automatically on exact pattern match: `type=0x801000` AND `rounded=0x4C0000`
+- No way to disable at runtime without recompiling
+
+**New Risks:**
+| Risk | Likelihood | Impact | Notes |
+|------|------------|--------|-------|
+| False positive on other games | Very Low | Medium | Pattern is extremely specific (exact type flags + exact rounded size). Other games unlikely to match both. |
+| False positive on Forza DLC/updates | Low | Medium | If Forza adds another 4.75MB TOP_DOWN|LARGE_PAGES allocation, it would also get downgraded. Likely benign. |
+| No runtime disable | Medium | Low | If issues discovered in production, requires rebuild. Mitigated by soak test framework. |
+| Regression in future Windows versions | Very Low | Low | 4K alignment is Windows standard; large page behavior unlikely to change. |
+
+**Benefits of always-enabled:**
+- Zero-config for users - fix "just works"
+- No documentation burden for env var
+- Consistent behavior across all deployments
+- Eliminates "works on my machine" variance
+
+**Verification that fix is active in build:**
+- `VM_FORZA_4B8_FIX` env var string: **NOT present** in redline.exe (confirmed)
+- "downgraded 64K->4K align for Forza 4.7MB TOP_DOWN reserve": **PRESENT** in redline.exe (confirmed)
+- Soak test 20261216-223022: Fix triggered 3x during race loads, all succeeded
