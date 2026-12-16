@@ -291,11 +291,11 @@ static void update_start(void) {
         CloseHandle(CreateThread(NULL, 0, update_thread, NULL, 0, NULL));
 }
 
-static char *md_text(const char *md);
+static char *md_text(const char *md, int all_sections);
 
 /* the notes, and the release's page if the player wants it */
 static void update_offer(void) {
-    char head[256], *plain = g_update_notes ? md_text(g_update_notes) : NULL, *notes = plain ? plain : (char *)"";
+    char head[256], *plain = g_update_notes ? md_text(g_update_notes, 0) : NULL, *notes = plain ? plain : (char *)"";
     snprintf(head, sizeof head, RECOMP_NAME " %s is out (you have " RECOMP_VERSION ").\n\n", g_update_tag);
     size_t n = strlen(notes) > 1800 ? 1800 : strlen(notes);
     char *msg = (char *)malloc(strlen(head) + n + 64);
@@ -318,18 +318,48 @@ static void update_offer(void) {
 /* Markdown notes as plain lines, up to the first "## " heading after some text: "### Fixed" headings stand alone,
  * "- " items get a bullet and their wrapped lines are joined; the changelog's "For the README" part (notes for the
  * release itself) is left out. NULL if nothing is left. The caller frees it. */
-static char *md_text(const char *md) {
+static char *md_text(const char *md, int all_sections) {
     char *copy = _strdup(md), *out = (char *)malloc(strlen(md) * 2 + 1), *o = out;
-    int skip = 0;
+    int skip = 0, in_comment = 0, sections = 0;
     for (char *line = copy; copy && out && line && *line;) {
         char *next = strchr(line, '\n');
         if (next) *next++ = 0;
         size_t len = strlen(line);
         if (len && line[len - 1] == '\r') line[--len] = 0;
-        if (!strncmp(line, "## ", 3)) {
-            if (o > out) break;
+        char *part = line;
+        while (*part) {
+            if (in_comment) {
+                char *end = strstr(part, "-->");
+                if (!end) { *line = 0; break; }
+                memmove(line, end + 3, strlen(end + 3) + 1);
+                part = line;
+                in_comment = 0;
+            } else {
+                char *start = strstr(part, "<!--");
+                if (!start) break;
+                char *end = strstr(start + 4, "-->");
+                if (end) {
+                    memmove(start, end + 3, strlen(end + 3) + 1);
+                    part = start;
+                } else {
+                    *start = 0;
+                    in_comment = 1;
+                    break;
+                }
+            }
+        }
+        if (in_comment && !*line) { line = next; continue; }
+        len = strlen(line);
+        if (!len) { line = next; continue; }
+        if (all_sections && !strncmp(line, "# ", 2)) {
+            o += sprintf(o, "%s%s\n", o > out ? "\n" : "", line + 2);
+        } else if (!strncmp(line, "## ", 3)) {
+            if (!all_sections && o > out) break;
+            if (all_sections) o += sprintf(o, "%s%s\n", o > out ? "\n" : "", line + 3);
         } else if (!strncmp(line, "### ", 4)) {
             skip = !strcmp(line + 4, "For the README");
+            if (!all_sections && !skip && sections >= 2) break;
+            if (!skip) sections++;
             if (!skip) o += sprintf(o, "%s%s\n", o > out ? "\n" : "", line + 4);
         } else if (skip || !len) {
         } else if (!strncmp(line, "- ", 2)) {
@@ -349,6 +379,14 @@ static char *md_text(const char *md) {
     return out;
 }
 
+static char *full_changelog(void) {
+    char path[MAX_PATH];
+    snprintf(path, sizeof path, "%s\\CHANGELOG.md", g_root);
+    char *md = read_all(path, 1 << 20), *out = md ? md_text(md, 1) : NULL;
+    free(md);
+    return out;
+}
+
 /* What's new: this version's part of CHANGELOG.md ("## 0.2.0 ..." to the next "## "); NULL if it has none */
 static char *whats_new(void) {
     char path[MAX_PATH];
@@ -357,13 +395,14 @@ static char *whats_new(void) {
     for (char *p = md; p && (p = strstr(p, "\n## ")) != NULL; p++)
         if (!strncmp(p + 4, RECOMP_VERSION, strlen(RECOMP_VERSION)) && (unsigned char)p[4 + strlen(RECOMP_VERSION)] <= ' ') {
             char *body = strchr(p + 1, '\n'); /* past the "## 0.2.0 ..." line */
-            out = body ? md_text(body) : NULL;
+            out = body ? md_text(body, 0) : NULL;
             break;
         }
     free(md);
     return out;
 }
-static char *g_news; /* shown on page 2 the first start after an update */
+static char *g_news, *g_release_news, *g_changelog; /* release notes and the optional full changelog page */
+static int g_show_changelog;
 
 static int built_once(void) { /* a game build, of any version */
     char dll[MAX_PATH];
@@ -1056,13 +1095,17 @@ static float g_dpi = 96;
 static int g_page;      /* 0 main, 1 settings, 2 what's new, 3 Make 4x textures */
 static int g_details;   /* the build's log shown */
 static int g_hover = -1, g_press = -1;
+static float g_news_scroll, g_news_max_scroll, g_news_track_left, g_news_track_right, g_news_track_top, g_news_track_bottom,
+    g_news_thumb_top, g_news_thumb_bottom, g_news_drag_offset, g_news_card_left, g_news_card_right, g_news_card_top,
+    g_news_card_bottom;
+static int g_news_dragging;
 static int g_focus = -1, g_pad_mode; /* the gamepad's or keyboard's item, and whether its ring shows (pad_poll) */
 static ULONGLONG g_anim; /* GetTickCount64 at start, for the progress shimmer */
 
 /* clickable things: ids; the rectangles of this frame (DIPs) */
 enum {
     B_ISO = 1, B_FOLDER, B_BUILD, B_PLAY, B_SETTINGS, B_DETAILS, B_CANCEL, B_DONE, B_SAVES, B_LOGS, B_GAME, B_REBUILD,
-    B_CHANGE, B_UPDATE, B_CHANGELOG, B_TAB0, B_TAB1, B_MODS, B_PACK, B_PACK_GO,
+    B_CHANGE, B_UPDATE, B_CHANGELOG, B_CHANGELOG_FILE, B_TAB0, B_TAB1, B_MODS, B_PACK, B_PACK_GO,
     B_MUSIC_BACK, B_MUSIC_ADD, B_MUSIC_CLEAR, B_MUSIC_CONVERT,
     B_SET0 = 100 /* + setting: its value; + 50: its left arrow */
 };
@@ -1634,20 +1677,48 @@ static void focus_default(void);
 /* page 2: this version's changes, once, the first start after an update (g_news) */
 static void draw_news(float w, float h, float x0) {
     float top = 96, cw = w - x0 * 2 > 760 ? 760 : w - x0 * 2;
-    text("What's new in " RECOMP_VERSION, g_f_head, D2D1::RectF(x0, top, x0 + cw - 160, top + 64), C_TEXT);
+    text(g_show_changelog ? "Changelog" : "What's new in " RECOMP_VERSION, g_f_head,
+         D2D1::RectF(x0, top, x0 + cw - 160, top + 64), C_TEXT);
     button(B_DONE, "Done", D2D1::RectF(x0 + cw - 140, top + 12, x0 + cw, top + 56), 0);
     D2D1_RECT_F card = D2D1::RectF(x0, top + 84, x0 + cw, h - 104);
+    g_news_card_left = card.left; g_news_card_right = card.right; g_news_card_top = card.top; g_news_card_bottom = card.bottom;
     rounded(card, 14, rgb(0x0E0A0B, 0.92f), rgb(0xFFFFFF, 0.08f));
     int n = MultiByteToWideChar(CP_UTF8, 0, g_news, -1, NULL, 0);
     wchar_t *wt = (wchar_t *)malloc(n * sizeof(wchar_t));
     if (wt && MultiByteToWideChar(CP_UTF8, 0, g_news, -1, wt, n)) {
-        g_f_body->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-        g_f_body->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR); /* text() sets it back for the rest */
-        g_rt->DrawText(wt, n - 1, g_f_body, D2D1::RectF(card.left + 24, card.top + 18, card.right - 24, card.bottom - 14),
-                       brush(rgb(C_TEXT)), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        float text_top = card.top + 18, text_bottom = card.bottom - 14;
+        float text_right = card.right - 42;
+        IDWriteTextLayout *layout = NULL;
+        if (SUCCEEDED(g_dw->CreateTextLayout(wt, n - 1, g_f_body, text_right - (card.left + 24), 100000.0f, &layout))) {
+            DWRITE_TEXT_METRICS metrics;
+            layout->GetMetrics(&metrics);
+            g_news_max_scroll = metrics.height > text_bottom - text_top ? metrics.height - (text_bottom - text_top) : 0;
+            if (g_news_scroll > g_news_max_scroll) g_news_scroll = g_news_max_scroll;
+            if (g_news_scroll < 0) g_news_scroll = 0;
+            g_rt->PushAxisAlignedClip(D2D1::RectF(card.left + 12, text_top, text_right, text_bottom), D2D1_ANTIALIAS_MODE_ALIASED);
+            g_rt->DrawTextLayout(D2D1::Point2F(card.left + 24, text_top - g_news_scroll), layout, brush(rgb(C_TEXT)),
+                                 D2D1_DRAW_TEXT_OPTIONS_CLIP);
+            g_rt->PopAxisAlignedClip();
+            layout->Release();
+        }
     }
     free(wt);
-    button(B_CHANGELOG, "Every change: CHANGELOG.md", D2D1::RectF(x0, h - 100, x0 + 230, h - 60), 2);
+    g_news_track_top = card.top + 16;
+    g_news_track_bottom = card.bottom - 16;
+    float track_h = g_news_track_bottom - g_news_track_top;
+    float thumb_h = g_news_max_scroll > 0 ? track_h * track_h / (track_h + g_news_max_scroll) : track_h;
+    if (thumb_h < 28) thumb_h = 28;
+    if (thumb_h > track_h) thumb_h = track_h;
+    float thumb_range = track_h - thumb_h;
+    g_news_thumb_top = g_news_track_top + (g_news_max_scroll > 0 ? thumb_range * g_news_scroll / g_news_max_scroll : 0);
+    g_news_thumb_bottom = g_news_thumb_top + thumb_h;
+    g_news_track_left = card.right - 20; g_news_track_right = card.right - 14;
+    D2D1_RECT_F track = D2D1::RectF(g_news_track_left, g_news_track_top, g_news_track_right, g_news_track_bottom);
+    D2D1_RECT_F thumb = D2D1::RectF(track.left, g_news_thumb_top, track.right, g_news_thumb_bottom);
+    rounded(track, 3, rgb(0xFFFFFF, 0.07f), rgb(0, 0));
+    rounded(thumb, 3, rgb(g_news_dragging ? C_RED : 0x75696A, 0.9f), rgb(0, 0));
+    button(B_CHANGELOG_FILE, "Every change: CHANGELOG.md",
+           D2D1::RectF(x0, h - 100, x0 + 230, h - 60), 2);
 }
 
 static void draw(void) {
@@ -1679,7 +1750,8 @@ static void draw(void) {
     static const struct {
         int id;
         const char *label;
-    } links[] = {{B_REBUILD, "Rebuild"}, {B_GAME, "Game folder"}, {B_MODS, "Mods"}, {B_LOGS, "Logs"}, {B_SAVES, "Saves"}};
+    } links[] = {{B_REBUILD, "Rebuild"}, {B_GAME, "Game folder"}, {B_MODS, "Mods"}, {B_LOGS, "Logs"},
+                 {B_CHANGELOG, "Changelog"}, {B_SAVES, "Saves"}};
     float x = w - x0;
     for (int i = 0; i < (int)(sizeof links / sizeof links[0]); i++) {
         if (links[i].id == B_REBUILD && (!built() || g_busy)) continue;
@@ -1731,7 +1803,13 @@ static void click(int id) {
     case B_REBUILD: g_page = 0; start_build(); break;
     case B_PLAY: play(); break;
     case B_SETTINGS: g_page = 1; break;
-    case B_DONE: g_page = 0; break;
+    case B_DONE:
+        if (g_show_changelog) {
+            g_show_changelog = 0;
+            g_news = g_release_news;
+            g_news_scroll = 0;
+        } else g_page = 0;
+        break;
     case B_PACK: g_page = 3; break;
     case B_PACK_GO: g_page = 0; start_pack(); break;
     case B_MUSIC_BACK: g_page = 1; g_music_failed = 0; g_details = 0; break;
@@ -1747,6 +1825,16 @@ static void click(int id) {
     case B_CANCEL: cancel_build(); break;
     case B_UPDATE: update_offer(); break;
     case B_CHANGELOG: {
+        if (!g_changelog) g_changelog = full_changelog();
+        if (g_changelog) {
+            g_show_changelog = 1;
+            g_news = g_changelog;
+            g_news_scroll = 0;
+            g_page = 2;
+        }
+        break;
+    }
+    case B_CHANGELOG_FILE: {
         char p[MAX_PATH];
         snprintf(p, sizeof p, "%s\\CHANGELOG.md", g_root);
         ShellExecuteA(g_wnd, "open", p, NULL, NULL, SW_SHOWNORMAL);
@@ -1955,6 +2043,18 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         static LPARAM last_pos = -1;
         if (lp != last_pos && last_pos != -1 && g_pad_mode) g_pad_mode = 0, InvalidateRect(h, NULL, FALSE); /* the mouse again */
         last_pos = lp;
+        if (g_news_dragging && g_page == 2 && g_news_max_scroll > 0) {
+            float s = g_dpi / 96, y = GET_Y_LPARAM(lp) / s;
+            float range = (g_news_track_bottom - g_news_track_top) - (g_news_thumb_bottom - g_news_thumb_top);
+            if (range > 0) {
+                float pos = y - g_news_drag_offset - g_news_track_top;
+                if (pos < 0) pos = 0;
+                if (pos > range) pos = range;
+                g_news_scroll = g_news_max_scroll * pos / range;
+            }
+            InvalidateRect(h, NULL, FALSE);
+            return 0;
+        }
         int id = hit_test(lp);
         if (id != g_hover) g_hover = id, InvalidateRect(h, NULL, FALSE);
         TRACKMOUSEEVENT t = {sizeof t, TME_LEAVE, h, 0};
@@ -1971,11 +2071,37 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         }
         break;
     case WM_LBUTTONDOWN:
+        if (g_page == 2) {
+            float s = g_dpi / 96, x = GET_X_LPARAM(lp) / s, y = GET_Y_LPARAM(lp) / s;
+            if (x >= g_news_track_left - 8 && x <= g_news_track_right + 8 && y >= g_news_track_top &&
+                y <= g_news_track_bottom && g_news_max_scroll > 0) {
+                float thumb_h = g_news_thumb_bottom - g_news_thumb_top;
+                if (y >= g_news_thumb_top && y <= g_news_thumb_bottom) {
+                    g_news_dragging = 1;
+                    g_news_drag_offset = y - g_news_thumb_top;
+                } else {
+                    float range = (g_news_track_bottom - g_news_track_top) - thumb_h;
+                    float pos = y < g_news_thumb_top ? g_news_thumb_top - thumb_h : g_news_thumb_bottom;
+                    if (pos < g_news_track_top) pos = g_news_track_top;
+                    if (pos > g_news_track_top + range) pos = g_news_track_top + range;
+                    g_news_scroll = range > 0 ? g_news_max_scroll * (pos - g_news_track_top) / range : 0;
+                }
+                SetCapture(h);
+                InvalidateRect(h, NULL, FALSE);
+                return 0;
+            }
+        }
         g_press = hit_test(lp);
         SetCapture(h);
         InvalidateRect(h, NULL, FALSE);
         return 0;
     case WM_LBUTTONUP: {
+        if (g_news_dragging) {
+            g_news_dragging = 0;
+            ReleaseCapture();
+            InvalidateRect(h, NULL, FALSE);
+            return 0;
+        }
         int id = hit_test(lp), was = g_press;
         g_press = -1;
         ReleaseCapture();
@@ -1983,6 +2109,20 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         InvalidateRect(h, NULL, FALSE);
         return 0;
     }
+    case WM_MOUSEWHEEL:
+        if (g_page == 2 && g_news_max_scroll > 0) {
+            POINT pt = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
+            ScreenToClient(h, &pt);
+            float s = g_dpi / 96, x = pt.x / s, y = pt.y / s;
+            if (x >= g_news_card_left && x <= g_news_card_right && y >= g_news_card_top && y <= g_news_card_bottom) {
+                g_news_scroll -= (float)GET_WHEEL_DELTA_WPARAM(wp) / WHEEL_DELTA * 48.0f;
+                if (g_news_scroll < 0) g_news_scroll = 0;
+                if (g_news_scroll > g_news_max_scroll) g_news_scroll = g_news_max_scroll;
+                InvalidateRect(h, NULL, FALSE);
+                return 0;
+            }
+        }
+        break;
     case WM_DROPFILES: {
         char path[MAX_PATH];
         if (!g_busy && DragQueryFileA((HDROP)wp, 0, path, MAX_PATH)) set_source(path), g_failed = 0;
@@ -2072,7 +2212,8 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show) {
         char seen[32];
         GetPrivateProfileStringA("launcher", "seen_version", "", seen, sizeof seen, g_ini);
         if (strcmp(seen, RECOMP_VERSION)) {
-            if (exists(g_ini) && (g_news = whats_new())) g_page = 2;
+            if (exists(g_ini) && (g_release_news = whats_new())) g_page = 2;
+            g_news = g_release_news;
             WritePrivateProfileStringA("launcher", "seen_version", RECOMP_VERSION, g_ini);
         }
     }
