@@ -135,7 +135,7 @@ static int g_music_failed;                    /* FFmpeg could not be prepared fo
 #define MUSIC_MAX 500
 static char g_music_selected[MUSIC_MAX][MAX_PATH];
 static int g_music_selected_count, g_music_current_count;
-static char g_music_status[256] = "Choose MP3 or WMA songs, then convert them for Forza.";
+static char g_music_status[256] = "Choose songs (MP3, WMA, WAV, FLAC, M4A, AAC, OGG, AIFF, OPUS, ALAC), then convert them for Forza.";
 static char g_music_output[MAX_PATH];
 
 /* ---------------- the build ---------------- */
@@ -1084,7 +1084,7 @@ static const Setting g_settings[] = { /* every row of the game's Recomp Settings
     {"enhaudio", "Enhanced audio", "Clearer sound, reverb, fuller bass and wider stereo.", 1, 2, {1, 0}, {"On", "Off"}, 1},
     {"speakers", "Speakers", "Auto plays the game's 5.1 mix on 5.1 and 7.1 speakers.", 0, 2, {0, 1}, {"Auto", "Stereo"},
      1},
-    {"musicdir", "Custom music", "Choose songs for one playlist and convert them to Xbox WMA.", 0, 0, {0}, {"Configure..."}, 1},
+    {"musicdir", "Custom music", "Choose songs for one playlist and convert them to Xbox WMA.", 0, 0, {0}, {"Choose songs..."}, 1},
 };
 static int g_tab; /* the settings tab shown */
 #define NSETTINGS (int)(sizeof g_settings / sizeof g_settings[0])
@@ -1146,7 +1146,7 @@ static ULONGLONG g_anim; /* GetTickCount64 at start, for the progress shimmer */
 enum {
     B_ISO = 1, B_FOLDER, B_BUILD, B_PLAY, B_SETTINGS, B_DETAILS, B_CANCEL, B_DONE, B_SAVES, B_LOGS, B_GAME, B_REBUILD,
     B_CHANGE, B_UPDATE, B_CHANGELOG, B_CHANGELOG_FILE, B_TAB0, B_TAB1, B_MODS, B_PACK, B_PACK_GO,
-    B_MUSIC_BACK, B_MUSIC_ADD, B_MUSIC_CLEAR, B_MUSIC_CONVERT,
+    B_MUSIC_BACK, B_MUSIC_ADD, B_MUSIC_ADD_FOLDER, B_MUSIC_CLEAR, B_MUSIC_CONVERT,
     B_SET0 = 100 /* + setting: its value; + 50: its left arrow */
 };
 typedef struct {
@@ -1492,7 +1492,7 @@ static void draw_settings(float w, float h, float x0, float top) {
         int id = B_SET0 + i, hov = g_hover == id || g_hover == id + 50;
         rounded(val, 8, rgb(0xFFFFFF, hov ? 0.10f : 0.05f), rgb(0xFFFFFF, 0.10f));
         if (g_settings[i].n == 0) {
-            const char *label = !strcmp(g_settings[i].key, "musicdir") ? "Configure..." : "Browse...";
+            const char *label = !strcmp(g_settings[i].key, "musicdir") ? "Choose songs..." : "Browse...";
             text(label, g_f_label, val, C_TEXT, 1, DWRITE_TEXT_ALIGNMENT_CENTER);
             hit(id, val);
         } else {
@@ -1508,7 +1508,10 @@ static void draw_settings(float w, float h, float x0, float top) {
 
 static int music_supported(const char *path) {
     const char *dot = strrchr(path, '.');
-    return dot && (!_stricmp(dot, ".mp3") || !_stricmp(dot, ".wma"));
+    return dot && (!_stricmp(dot, ".mp3") || !_stricmp(dot, ".wma") || !_stricmp(dot, ".wav") ||
+                   !_stricmp(dot, ".flac") || !_stricmp(dot, ".m4a") || !_stricmp(dot, ".aac") ||
+                   !_stricmp(dot, ".ogg") || !_stricmp(dot, ".aiff") || !_stricmp(dot, ".aif") ||
+                   !_stricmp(dot, ".opus") || !_stricmp(dot, ".alac"));
 }
 
 static void music_display_name(const char *name, char *out, size_t cap) {
@@ -1530,7 +1533,7 @@ static void music_load_saved(void) {
     g_music_selected_count = g_music_current_count = 0;
     GetPrivateProfileStringA("recomp", "musicdir", "", folder, sizeof folder, g_rini);
     if (!folder[0]) {
-        snprintf(g_music_status, sizeof g_music_status, "Choose MP3 or WMA songs, then convert them for Forza.");
+        snprintf(g_music_status, sizeof g_music_status, "Choose songs (MP3, WMA, WAV, FLAC, M4A, AAC, OGG, AIFF, OPUS, ALAC), then convert them for Forza.");
         return;
     }
     snprintf(pattern, sizeof pattern, "%s\\*", folder);
@@ -1550,14 +1553,14 @@ static void music_load_saved(void) {
         snprintf(g_music_status, sizeof g_music_status,
                  "%d songs are currently configured. Choose or replace songs, then convert to update the playlist.",
                  g_music_current_count);
-    else snprintf(g_music_status, sizeof g_music_status, "Choose MP3 or WMA songs, then convert them for Forza.");
+    else snprintf(g_music_status, sizeof g_music_status, "Choose songs (MP3, WMA, WAV, FLAC, M4A, AAC, OGG, AIFF, OPUS, ALAC), then convert them for Forza.");
 }
 
 static void music_choose_files(void) {
     char files[32768] = {0};
     OPENFILENAMEA ofn = {sizeof ofn};
     ofn.hwndOwner = g_wnd;
-    ofn.lpstrFilter = "Music files (*.mp3;*.wma)\0*.mp3;*.wma\0All files\0*.*\0";
+    ofn.lpstrFilter = "Music files (*.mp3;*.wma;*.wav;*.flac;*.m4a;*.aac;*.ogg;*.aiff;*.aif;*.opus;*.alac)\0*.mp3;*.wma;*.wav;*.flac;*.m4a;*.aac;*.ogg;*.aiff;*.aif;*.opus;*.alac\0All files\0*.*\0";
     ofn.lpstrFile = files;
     ofn.nMaxFile = sizeof files;
     ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER | OFN_ALLOWMULTISELECT;
@@ -1579,7 +1582,50 @@ static void music_choose_files(void) {
     if (g_music_selected_count)
         snprintf(g_music_status, sizeof g_music_status, "%d songs selected. Convert them together into one Forza playlist.",
                  g_music_selected_count);
-    else snprintf(g_music_status, sizeof g_music_status, "No MP3 or WMA songs were selected.");
+    else snprintf(g_music_status, sizeof g_music_status, "No supported songs were selected.");
+    g_music_failed = 0;
+}
+
+static void music_collect_recursive(const char *folder) {
+    WIN32_FIND_DATAA fd;
+    char search[MAX_PATH];
+    snprintf(search, sizeof search, "%s\\*", folder);
+    HANDLE h = FindFirstFileA(search, &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            if (strcmp(fd.cFileName, ".") && strcmp(fd.cFileName, "..")) {
+                char sub[MAX_PATH];
+                snprintf(sub, sizeof sub, "%s\\%s", folder, fd.cFileName);
+                music_collect_recursive(sub);
+            }
+            continue;
+        }
+        char full[MAX_PATH];
+        snprintf(full, sizeof full, "%s\\%s", folder, fd.cFileName);
+        music_select_path(full);
+    } while (FindNextFileA(h, &fd) && g_music_selected_count < MUSIC_MAX);
+    FindClose(h);
+}
+
+static void music_choose_folder(void) {
+    char folder[MAX_PATH] = {0};
+    BROWSEINFOA bi = {0};
+    bi.hwndOwner = g_wnd;
+    bi.lpszTitle = "Select a folder containing music files (searched recursively)";
+    bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
+    LPITEMIDLIST pidl = SHBrowseForFolderA(&bi);
+    if (!pidl) return;
+    if (!SHGetPathFromIDListA(pidl, folder)) return;
+    CoTaskMemFree(pidl);
+
+    g_music_selected_count = 0;
+    music_collect_recursive(folder);
+
+    if (g_music_selected_count)
+        snprintf(g_music_status, sizeof g_music_status, "%d songs found in folder (recursive). Convert them together into one Forza playlist.",
+                 g_music_selected_count);
+    else snprintf(g_music_status, sizeof g_music_status, "No supported songs found in that folder.");
     g_music_failed = 0;
 }
 
@@ -1659,7 +1705,7 @@ static void draw_music(float w, float h, float x0) {
     float cw = w - x0 * 2 > 760 ? 760 : w - x0 * 2, top = 96;
     text("Custom music", g_f_head, D2D1::RectF(x0, top, x0 + 520, top + 64), C_TEXT);
     button(B_MUSIC_BACK, "Back", D2D1::RectF(x0 + cw - 140, top + 12, x0 + cw, top + 56), 1, !g_busy);
-    text("Choose songs for one playlist. They stay separate for Skip; FFmpeg downloads here if needed.", g_f_sub,
+    text("Choose songs for one playlist (MP3, WMA, WAV, FLAC, M4A, AAC, OGG, AIFF, OPUS, ALAC). They stay separate for Skip; FFmpeg downloads here if needed.", g_f_sub,
          D2D1::RectF(x0, top + 62, x0 + cw, top + 90), C_MUTED);
     D2D1_RECT_F card = D2D1::RectF(x0, top + 104, x0 + cw, top + 416);
     rounded(card, 14, rgb(0x0E0A0B, 0.92f), rgb(0xFFFFFF, 0.08f));
@@ -1701,7 +1747,8 @@ static void draw_music(float w, float h, float x0) {
                  card.top + 104 + shown * 27), C_FAINT);
         }
         button(B_MUSIC_ADD, "Choose songs...", D2D1::RectF(card.left + 20, card.bottom - 54, card.left + 178, card.bottom - 18), 1);
-        button(B_MUSIC_CLEAR, "Clear selection", D2D1::RectF(card.left + 188, card.bottom - 54, card.left + 336, card.bottom - 18), 2,
+        button(B_MUSIC_ADD_FOLDER, "Choose folder...", D2D1::RectF(card.left + 188, card.bottom - 54, card.left + 346, card.bottom - 18), 1);
+        button(B_MUSIC_CLEAR, "Clear selection", D2D1::RectF(card.left + 356, card.bottom - 54, card.left + 504, card.bottom - 18), 2,
                g_music_selected_count > 0);
         button(B_MUSIC_CONVERT, "Convert selected songs", D2D1::RectF(card.right - 248, card.bottom - 54, card.right - 20,
                card.bottom - 18), 0, g_music_selected_count > 0);
@@ -1854,6 +1901,7 @@ static void click(int id) {
     case B_PACK_GO: g_page = 0; start_pack(); break;
     case B_MUSIC_BACK: g_page = 1; g_music_failed = 0; g_details = 0; break;
     case B_MUSIC_ADD: music_choose_files(); break;
+    case B_MUSIC_ADD_FOLDER: music_choose_folder(); break;
     case B_MUSIC_CLEAR:
         g_music_selected_count = 0;
         snprintf(g_music_status, sizeof g_music_status, "Selection cleared. The current playlist stays ready until the next successful conversion.");
@@ -1916,7 +1964,7 @@ static void click(int id) {
             } else if (g_settings[idx].n == 0) {
                 char path[MAX_PATH] = {0};
                 BROWSEINFOA bi = {g_wnd};
-                bi.lpszTitle = "Select folder with MP3 or WMA tracks for Custom Soundtracks";
+                bi.lpszTitle = "Select folder with music tracks for Custom Soundtracks (MP3, WMA, WAV, FLAC, M4A, AAC, OGG, AIFF, OPUS, ALAC)";
                 bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
                 LPITEMIDLIST pidl = SHBrowseForFolderA(&bi);
                 if (pidl && SHGetPathFromIDListA(pidl, path))

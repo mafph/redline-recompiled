@@ -1,4 +1,6 @@
-"""Convert a selected batch of MP3/WMA songs into one Forza soundtrack folder."""
+"""Convert a selected batch of audio songs into one Forza soundtrack folder.
+Supports MP3, WMA, WAV, FLAC, M4A, AAC, OGG, AIFF and other formats FFmpeg can decode.
+Outputs Xbox-compatible WMA v8 (wmav2, 128kbps, 44.1kHz, stereo) for skip support."""
 import glob
 import os
 import re
@@ -12,6 +14,9 @@ MANIFEST = os.path.join(BUILD, "custom_music_selection.txt")
 DEST = os.path.join(BUILD, "custom_music")
 STAGING = DEST + ".new"
 BACKUP = DEST + ".old"
+
+# Audio extensions FFmpeg can decode (case-insensitive)
+SUPPORTED_EXTS = {".mp3", ".wma", ".wav", ".flac", ".m4a", ".aac", ".ogg", ".aiff", ".aif", ".opus", ".alac"}
 
 
 def ffmpeg_path():
@@ -29,6 +34,11 @@ def output_name(index, source):
     return "{:04d} - {}.wma".format(index, stem[:100])
 
 
+def is_supported(source):
+    ext = os.path.splitext(source)[1].lower()
+    return ext in SUPPORTED_EXTS
+
+
 def main():
     with open(MANIFEST, "r", encoding="utf-8-sig") as manifest:
         sources = [line.strip() for line in manifest if line.strip()]
@@ -36,11 +46,20 @@ def main():
         raise RuntimeError("No songs were selected.")
     if len(sources) > 500:
         raise RuntimeError("Forza supports at most 500 songs in this playlist.")
+    
+    # Filter to supported formats
+    valid_sources = [s for s in sources if is_supported(s)]
+    if not valid_sources:
+        raise RuntimeError("No supported audio files selected. Supported: MP3, WMA, WAV, FLAC, M4A, AAC, OGG, AIFF, OPUS, ALAC")
+    if len(valid_sources) != len(sources):
+        skipped = len(sources) - len(valid_sources)
+        print("Skipped {} unsupported file(s).".format(skipped), flush=True)
+    
     ffmpeg = ffmpeg_path()
     shutil.rmtree(STAGING, ignore_errors=True)
     os.makedirs(STAGING)
     try:
-        for index, source in enumerate(sources, 1):
+        for index, source in enumerate(valid_sources, 1):
             if not os.path.isfile(source):
                 raise RuntimeError("Selected song no longer exists: {}".format(source))
             target = os.path.join(STAGING, output_name(index, source))
@@ -52,7 +71,7 @@ def main():
             )
             if result.returncode:
                 raise RuntimeError("Could not convert {}:\n{}".format(source, result.stderr[-2500:]))
-            print("progress: {}/{} songs".format(index, len(sources)), flush=True)
+            print("progress: {}/{} songs".format(index, len(valid_sources)), flush=True)
 
         shutil.rmtree(BACKUP, ignore_errors=True)
         if os.path.isdir(DEST):
@@ -64,7 +83,7 @@ def main():
                 os.replace(BACKUP, DEST)
             raise
         shutil.rmtree(BACKUP, ignore_errors=True)
-        print("Converted {} songs into one skippable Forza playlist.".format(len(sources)), flush=True)
+        print("Converted {} songs into one skippable Forza playlist.".format(len(valid_sources)), flush=True)
     finally:
         shutil.rmtree(STAGING, ignore_errors=True)
 
