@@ -105,6 +105,36 @@ static uint32_t k_NtAllocateVirtualMemory(X86Ctx *c, const uint32_t *a) {
     uint32_t want = M32(a[0]), requested = M32(a[2]), type = a[3], protect = a[4];
     uint32_t page_size = type & 0x20000000u ? 0x10000u : 0x1000u;
     uint32_t allocation_granularity = page_size < 0x10000u ? 0x10000u : page_size;
+    /* Temporary, opt-in probe for the one observed XAPI request; keep explicit reserve requests unchanged. */
+    if (!want && requested == 0x1000u && type == 0x00901000u && getenv("VM4K_EXPERIMENT"))
+        allocation_granularity = 0x1000u;
+    /* Fragmentation fix: large (>=4 MB) TOP_DOWN reservations with 64 KiB alignment
+     * create 60 KiB gaps below each reservation. Downgrade to 4 KiB alignment
+     * unless caller explicitly requested a specific address (want != 0). */
+    if (!want && (type & 0x100000u) && (type & 0x20000000u) && requested >= 0x400000u &&
+        getenv("VM64K_TO_4K")) {
+        allocation_granularity = 0x1000u;
+        if (getenv("HEAPDUMP"))
+            fprintf(stderr, "[vm] VM64K_TO_4K: downgraded 64K->4K align for TOP_DOWN large reserve caller=%08X size=%X\n",
+                    c->last_fn, requested);
+    }
+    /* Targeted fix for the exact Forza Motorsport pattern observed in heap soak:
+     * size=0x4B8000 (4.7 MB), align=0x10000 (64 KiB), type=0x801000 (MEM_RESERVE|MEM_TOP_DOWN|MEM_LARGE_PAGES).
+     * This specific allocation creates repeating 0xF000 (60 KiB) gaps that exhaust the 64 KiB-aligned
+     * address space after ~4 allocations. Fix is always enabled. */
+    if (!want && (type & 0x801000u) == 0x801000u) {
+        uint32_t rounded = (requested + 0xFFFFu) & ~0xFFFFu; /* 64K page rounding */
+        if (getenv("HEAPDUMP"))
+            fprintf(stderr, "[vm] VM_FORZA_4B8_FIX: check want=%X type=%X requested=%X rounded=%X\n",
+                    want, type, requested, rounded);
+        /* Forza requests 0x4B7930 which rounds to 0x4C0000 (4.75 MB) at 64K alignment */
+        if (rounded == 0x4C0000u) {
+            allocation_granularity = 0x1000u;
+            if (getenv("HEAPDUMP"))
+                fprintf(stderr, "[vm] VM_FORZA_4B8_FIX: downgraded 64K->4K align for Forza 4.7MB TOP_DOWN reserve caller=%08X requested=%X\n",
+                        c->last_fn, requested);
+        }
+    }
     if (!requested || requested > UINT32_MAX - (page_size - 1)) return 0xC000000Du;
     uint32_t size = (requested + page_size - 1) & ~(page_size - 1);
     if (want) {
@@ -147,6 +177,9 @@ static uint32_t k_NtAllocateVirtualMemory(X86Ctx *c, const uint32_t *a) {
     if (getenv("HEAPDUMP"))
         fprintf(stderr, "[vm] reserve base=%08X size=%X requested=%X type=%X protect=%X caller=%08X\n", base, size,
                 requested, type, protect, c->last_fn);
+    if (getenv("VM4K_DIAG") && !want && requested == 0x1000u && type == 0x00901000u)
+        fprintf(stderr, "[vm4k-request] caller=%08X base=%08X size=%X align=%X flags=%08X\n", c->last_fn,
+                base, size, allocation_granularity, type);
     M32(a[0]) = base;
     M32(a[2]) = size;
     int i = g_nvm++;
