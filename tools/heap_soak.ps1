@@ -12,6 +12,9 @@ param(
     [ValidateRange(0, 3)][int]$Upscaler = 1,
     [ValidateRange(1, 1440)][int]$TimeoutMinutes = 240,
     [ValidateRange(2, 60)][int]$MenuRepeatSeconds = 3,
+    [switch]$FourKiBTopDownExperiment,
+    [switch]$XapiBadLinkTrace,
+    [string]$MemWatchAddress,
     [switch]$ManualDrive
 )
 
@@ -72,6 +75,12 @@ if (!$ManualDrive) {
     $settings.NO_CONTROLLER = '1'
     $settings.TESTMINIMIZED = '1'
 }
+if ($FourKiBTopDownExperiment) {
+    $settings.VM4K_EXPERIMENT = '1'
+    $settings.VM4K_DIAG = '1'
+}
+if ($XapiBadLinkTrace) { $settings.XAPI_BADLINK_TRACE = '1' }
+if ($MemWatchAddress) { $settings.MEMWATCH = $MemWatchAddress }
 $oldEnvironment = @{}
 foreach ($name in $settings.Keys) {
     $item = Get-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue
