@@ -298,6 +298,12 @@ static DWORD WINAPI watchdog_proc(void *p) {
         Sleep(1000);
         if (DeleteFileA("build/prof.now")) profile_run(5);
         memwatch_poll();
+        if (DeleteFileA("build/heap.now")) { /* a consistent full snapshot of guest heap holes and live blocks */
+            fprintf(stderr, "[heap] on-demand dump requested\n");
+            gil_acquire();
+            guest_heap_dump();
+            gil_release();
+        }
         if (DeleteFileA("build/ram.now")) { /* guest RAM as it is (no lock: a snapshot taken while threads run), at
                                               * file offset = guest address; the unmapped first 64 KiB as zeros */
             static const uint8_t zero[GUEST_RAM_BASE];

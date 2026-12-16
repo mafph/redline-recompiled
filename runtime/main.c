@@ -168,6 +168,19 @@ void guest_heap_log(void) {
                     g_kind_live[i], g_kind_blocks[i], g_kind_total_bytes[i], g_kind_total_blocks[i]);
 }
 
+void guest_heap_dump(void) {
+    guest_heap_log();
+    fprintf(stderr, "[heap] free-range map (%d ranges)\n", g_nfree);
+    for (int i = 0; i < g_nfree; i++)
+        fprintf(stderr, "[heap free] %08X-%08X size=%X\n", g_free[i].base, g_free[i].base + g_free[i].size,
+                g_free[i].size);
+    fprintf(stderr, "[heap] live-block map (%u blocks)\n", g_nblocks);
+    for (uint32_t i = 0; i < BLOCK_SLOTS; i++)
+        if (g_blocks[i].va)
+            fprintf(stderr, "[heap block] %08X size=%X source=%s\n", g_blocks[i].va, g_blocks[i].size,
+                    g_kind_names[g_blocks[i].kind]);
+}
+
 uint32_t guest_alloc_kind(uint32_t size, uint32_t align, unsigned kind) {
     if (kind >= GUEST_ALLOC_KIND_COUNT) kind = GUEST_ALLOC_OTHER;
     if (align < 16) align = 16;

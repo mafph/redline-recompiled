@@ -57,6 +57,7 @@ uint32_t kernel_alloc(uint32_t size);
 uint32_t guest_heap_top(void);
 void guest_heap_stats(uint32_t *live, uint32_t *top, uint32_t *free_bytes, uint32_t *largest);
 void guest_heap_log(void);
+void guest_heap_dump(void); /* full guest heap map; caller holds the guest lock */
 void kernel_init(void);
 void game_load(void); /* runtime.c: the lifted game code (forza_recomp.dll), once g_mem is reserved */
 void kernel_call(X86Ctx *c, uint32_t ordinal);
