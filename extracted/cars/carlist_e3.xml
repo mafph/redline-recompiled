@@ -1,0 +1,895 @@
+<?xml version='1.0' encoding='utf-8'?>
+<carlist>
+  <car name="ACCobra" displayName="AC Shelby Cobra" shortName="Shelby Cobra" Make="AC" carVersion="1" carDriveType="1" audioFile="d:\media\cars\ACCobra\ACCobra.audio.ini" Ordinal="34" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="8" Accel="3" Brake="2" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Acura32CL" displayName="Acura 3.2 CL Type S" shortName="3.2 CL Type S" Make="Acura" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="57" Price="1" StartUnlocked="1" manufacturerid="6" BasePerformanceClass="3" Speed="6" Accel="5" Brake="1" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Acura_IntegraR" displayName="Acura Integra Type R" shortName="Integra Type R" Make="Acura" carVersion="1" carDriveType="0" audioFile="d:\media\cars\Acura_IntegraR\AcuraIntegra.audio.ini" Ordinal="9" Price="1" StartUnlocked="1" manufacturerid="6" BasePerformanceClass="3" Speed="2" Accel="8" Brake="9" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="NSX" displayName="Acura NSX " shortName="NSX " Make="Acura" carVersion="1" carDriveType="7" audioFile="d:\media\cars\NSX\NSX.audio.ini old" Ordinal="1" Price="1" StartUnlocked="1" manufacturerid="6" BasePerformanceClass="3" Speed="3" Accel="2" Brake="5" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="AcuraNSX" displayName="Acura NSX 2004" shortName="NSX 2004" Make="Acura" carVersion="2" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="126" Price="1" StartUnlocked="1" manufacturerid="6" BasePerformanceClass="2" Speed="2" Accel="3" Brake="7" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Acura_RSX" displayName="Acura RSX Type S" shortName="RSX Type S" Make="Acura" carVersion="1" carDriveType="0" audioFile="d:\media\cars\Acura_RSX\AcuraRSX.audio.ini" Ordinal="10" Price="1" StartUnlocked="1" manufacturerid="6" BasePerformanceClass="1" Speed="1" Accel="10" Brake="7" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="AMDB9" displayName="Aston Martin DB9" shortName="DB9" Make="Aston Martin" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="141" Price="1" StartUnlocked="1" manufacturerid="6" BasePerformanceClass="2" Speed="9" Accel="7" Brake="8" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="AMVanquish" displayName="Aston Martin Vanquish" shortName="Vanquish" Make="Aston Martin" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="83" Price="1" StartUnlocked="1" manufacturerid="6" BasePerformanceClass="1" Speed="1" Accel="9" Brake="1" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="AudiR8" displayName="Audi R8" shortName="R8" Make="Audi" carVersion="3" carDriveType="7" audioFile="d:\media\cars\AudiR8\AudiR8.audio.ini" Ordinal="3" Price="1" StartUnlocked="1" manufacturerid="9" BasePerformanceClass="5" Speed="8" Accel="7" Brake="4" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="AudiRS6" displayName="Audi RS6" shortName="RS6" Make="Audi" carVersion="2" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="116" Price="1" StartUnlocked="1" manufacturerid="9" BasePerformanceClass="3" Speed="3" Accel="4" Brake="3" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Audi_S4" displayName="Audi S4 2004" shortName="S4" Make="Audi" carVersion="1" carDriveType="2" audioFile="d:\media\cars\Audi_S4\AudiS4.audio.ini" Ordinal="17" Price="1" StartUnlocked="1" manufacturerid="9" BasePerformanceClass="3" Speed="9" Accel="4" Brake="1" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Audi_S4t" displayName="Audi S4 2000" shortName="S4" Make="Audi" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="58" Price="1" StartUnlocked="1" manufacturerid="9" BasePerformanceClass="2" Speed="2" Accel="5" Brake="2" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Audi_TT" displayName="Audi TT 3.2" shortName="TT 3.2" Make="Audi" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="18" Price="1" StartUnlocked="1" manufacturerid="9" BasePerformanceClass="1" Speed="7" Accel="4" Brake="6" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Continental" displayName="Bentley Continental" shortName="Continental" Make="Bentley" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="120" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="9" Accel="3" Brake="1" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Bizzarrini" displayName="Bizzarrini 5300 GT Strada" shortName="5300 GT Strada" Make="Bizzarrini" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="111" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="6" Accel="6" Brake="10" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="BMW30CSL" displayName="BMW 3.0 CSL" shortName="3.0 CSL" Make="BMW" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="81" Price="1" StartUnlocked="1" manufacturerid="14" BasePerformanceClass="1" Speed="2" Accel="5" Brake="9" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="BMWE36M3" displayName="BMW E36 M3" shortName="E36 M3" Make="BMW" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="96" Price="1" StartUnlocked="1" manufacturerid="14" BasePerformanceClass="1" Speed="8" Accel="8" Brake="4" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="BMWE46M3" displayName="BMW E46 M3" shortName="E46 M3" Make="BMW" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="82" Price="1" StartUnlocked="1" manufacturerid="14" BasePerformanceClass="3" Speed="7" Accel="9" Brake="0" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="BMWLMR" displayName="BMW LMR" shortName="LMR" Make="BMW" carVersion="2" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="70" Price="1" StartUnlocked="1" manufacturerid="14" BasePerformanceClass="5" Speed="5" Accel="7" Brake="2" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="BMWz4" displayName="BMW Z4" shortName="Z4" Make="BMW" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="56" Price="1" StartUnlocked="1" manufacturerid="14" BasePerformanceClass="2" Speed="0" Accel="3" Brake="2" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="BuickGNX" displayName="Buick GNX" shortName="GNX" Make="Buick" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="117" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="3" Speed="9" Accel="5" Brake="9" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="CadillacCTS" displayName="Cadillac CTS-V" shortName="CTS-V" Make="Cadillac" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="135" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="2" Speed="2" Accel="3" Brake="5" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="CadillacLMP" displayName="Cadillac LMP 2002" shortName="LMP 2002" Make="Cadillac" carVersion="2" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="35" Price="1" StartUnlocked="1" manufacturerid="15" BasePerformanceClass="5" Speed="6" Accel="6" Brake="9" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ChevyCamaroSS" displayName="Chevrolet Camaro SS" shortName="Camaro SS" Make="Chevrolet" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="66" Price="1" StartUnlocked="1" manufacturerid="15" BasePerformanceClass="4" Speed="0" Accel="0" Brake="2" Handl="2" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="CamaroZ28" displayName="Chevrolet Camaro Z28" shortName="Camaro Z28" Make="Chevrolet" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="119" Price="1" StartUnlocked="1" manufacturerid="11" BasePerformanceClass="2" Speed="3" Accel="2" Brake="2" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="CorvetteC6" displayName="Chevrolet Corvette C6" shortName="Corvette C6" Make="Chevrolet" carVersion="2" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="125" Price="1" StartUnlocked="1" manufacturerid="11" BasePerformanceClass="3" Speed="9" Accel="2" Brake="1" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Stingray" displayName="Chevrolet Corvette Stingray" shortName="Corvette Stingr" Make="Chevrolet" carVersion="1" carDriveType="1" audioFile="d:\media\cars\Stingray\Stingray.audio.ini" Ordinal="4" Price="1" StartUnlocked="1" manufacturerid="11" BasePerformanceClass="2" Speed="7" Accel="2" Brake="7" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="CorvetteZR1" displayName="Chevrolet Corvette Z06" shortName="Corvette Z06" Make="Chevrolet" carVersion="1" carDriveType="1" audioFile="d:\media\cars\CorvetteZR1\CorvetteZ06.audio.ini" Ordinal="0" Price="1" StartUnlocked="1" manufacturerid="11" BasePerformanceClass="1" Speed="4" Accel="4" Brake="4" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ChryslerME412" displayName="Chrysler ME412" shortName="ME412" Make="Chrysler" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="139" Price="1" StartUnlocked="1" manufacturerid="11" BasePerformanceClass="1" Speed="9" Accel="6" Brake="8" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PTCruiser" displayName="Chrysler PT Cruiser" shortName="PT Cruiser" Make="Chrysler" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="128" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="9" Accel="8" Brake="0" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="DodgeChallenger" displayName="Dodge Challenger RT Hemi" shortName="Challenger RT H" Make="Dodge" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="64" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="6" Accel="3" Brake="7" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="DodgeSRT4" displayName="Dodge SRT4" shortName="SRT4" Make="Dodge" carVersion="2" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="54" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="3" Accel="5" Brake="3" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="DodgeStealth" displayName="Dodge Stealth RT Turbo" shortName="Stealth RT Turb" Make="Dodge" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="63" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="1" Accel="1" Brake="6" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="DodgeViperComp" displayName="Dodge Viper Competition Coupe" shortName="Viper Competiti" Make="Dodge" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="142" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="9" Accel="8" Brake="0" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="DodgeViperSR10" displayName="Dodge Viper SRT 10" shortName="Viper SRT 10" Make="Dodge" carVersion="2" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="69" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="8" Accel="2" Brake="8" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Viper_GTS_ACR" displayName="Viper GTS ACR" shortName="GTS ACR" Make="Dodge" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="23" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="3" Speed="7" Accel="4" Brake="6" Handl="2" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="EagleTalon" displayName="Eagle Talon" shortName="Talon" Make="Eagle" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="127" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="1" Accel="4" Brake="5" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari246" displayName="Ferrari 246 Dino GT" shortName="246 Dino GT" Make="Ferrari" carVersion="1" carDriveType="8" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="93" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="3" Accel="8" Brake="4" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari250" displayName="Ferrari 250 GTO" shortName="250 GTO" Make="Ferrari" carVersion="1" carDriveType="8" audioFile="d:\media\cars\Ferrari250\Ferrari250.audio.ini" Ordinal="33" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="2" Speed="4" Accel="6" Brake="8" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari288" displayName="Ferrari 288 GTO" shortName="288 GTO" Make="Ferrari" carVersion="1" carDriveType="8" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="67" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="4" Speed="6" Accel="2" Brake="2" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari330p4" displayName="Ferrari 330 p4" shortName="330 p4" Make="Ferrari" carVersion="1" carDriveType="8" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="71" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="1" Speed="7" Accel="0" Brake="9" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari333SP" displayName="Ferrari 333SP" shortName="333SP" Make="Ferrari" carVersion="2" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="95" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="5" Speed="3" Accel="4" Brake="1" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari355F1" displayName="Ferrari 355 GTS F1" shortName="355 GTS F1" Make="Ferrari" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="114" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="4" Speed="6" Accel="6" Brake="5" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari360" displayName="Ferrari 360 Modena" shortName="360 Modena" Make="Ferrari" carVersion="2" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="26" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="3" Speed="5" Accel="8" Brake="6" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari512TR" displayName="Ferrari 512 TR" shortName="512 TR" Make="Ferrari" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="59" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="4" Speed="1" Accel="7" Brake="9" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari_575" displayName="Ferrari 575M" shortName="575M" Make="Ferrari" carVersion="1" carDriveType="8" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="8" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="2" Speed="2" Accel="8" Brake="2" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari612" displayName="Ferrari 612 Scaglietti" shortName="612 Scaglietti" Make="Ferrari" carVersion="1" carDriveType="8" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="129" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="3" Speed="3" Accel="7" Brake="7" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="FerrariEnzo" displayName="Ferrari Enzo" shortName="Enzo" Make="Ferrari" carVersion="2" carDriveType="7" audioFile="d:\media\cars\FerrariEnzo\FerrariEnzo.audio.ini" Ordinal="36" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="2" Speed="9" Accel="3" Brake="2" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="FerrariF40" displayName="Ferrari F40" shortName="F40" Make="Ferrari" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="68" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="4" Speed="4" Accel="2" Brake="8" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="FerrariF50" displayName="Ferrari F50" shortName="F50" Make="Ferrari" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="37" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="3" Speed="2" Accel="6" Brake="2" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="boss" displayName="Ford Boss Mustang 429" shortName="Boss Mustang 429" Make="Ford" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="100" Price="1" StartUnlocked="1" manufacturerid="10" BasePerformanceClass="3" Speed="3" Accel="6" Brake="6" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="SVTFocus" displayName="Ford Focus SVT" shortName="Focus SVT" Make="Ford" carVersion="1" carDriveType="0" audioFile="d:\media\cars\SVTFocus\SVTFocus.audio.ini" Ordinal="2" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="7" Accel="4" Brake="4" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="FordGT40" displayName="Ford GT 40 Mk II" shortName="GT 40 Mk II" Make="Ford" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="38" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="7" Accel="5" Brake="8" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MustangCobraR" displayName="Ford Mustang Cobra R" shortName="Mustang Cobra R" Make="Ford" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="110" Price="1" StartUnlocked="1" manufacturerid="3" BasePerformanceClass="1" Speed="9" Accel="10" Brake="9" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="FordMustangGT" displayName="Ford Mustang GT" shortName="Mustang GT" Make="Ford" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="138" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="10" Accel="0" Brake="9" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaAccord" displayName="Honda Accord Coupe" shortName="Accord Coupe" Make="Honda" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="55" Price="1" StartUnlocked="1" manufacturerid="1" BasePerformanceClass="3" Speed="10" Accel="4" Brake="8" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="CivicSI" displayName="Honda Civic SI" shortName="Civic SI" Make="Honda" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="44" Price="1" StartUnlocked="1" manufacturerid="1" BasePerformanceClass="0" Speed="10" Accel="9" Brake="2" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaCivicSi94" displayName="Honda Civic Si Hatchback" shortName="Civic Si Hatchb" Make="Honda" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="106" Price="1" StartUnlocked="1" manufacturerid="1" BasePerformanceClass="1" Speed="2" Accel="3" Brake="9" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Honda_CivicR" displayName="Honda Civic Type R" shortName="Civic Type R" Make="Honda" carVersion="2" carDriveType="0" audioFile="d:\media\cars\Honda_CivicR\HondaCivicR.audio.ini" Ordinal="7" Price="1" StartUnlocked="1" manufacturerid="1" BasePerformanceClass="1" Speed="9" Accel="8" Brake="4" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaCRX" displayName="Honda CRX SiR" shortName="CRX SiR" Make="Honda" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="122" Price="1" StartUnlocked="1" manufacturerid="1" BasePerformanceClass="1" Speed="7" Accel="8" Brake="4" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Hondadelsol" displayName="Honda Del Sol" shortName="Del Sol" Make="Honda" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="52" Price="1" StartUnlocked="1" manufacturerid="1" BasePerformanceClass="1" Speed="8" Accel="1" Brake="7" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaPrelude" displayName="Honda Prelude SH" shortName="Prelude SH" Make="Honda" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="30" Price="1" StartUnlocked="1" manufacturerid="1" BasePerformanceClass="1" Speed="2" Accel="7" Brake="5" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaS2000" displayName="Honda S2000" shortName="S2000" Make="Honda" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="91" Price="1" StartUnlocked="1" manufacturerid="1" BasePerformanceClass="1" Speed="7" Accel="6" Brake="2" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Tiburon" displayName="Hyundai Tiburon" shortName="Tiburon" Make="Hyundai" carVersion="2" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="47" Price="1" StartUnlocked="1" manufacturerid="2" BasePerformanceClass="1" Speed="4" Accel="2" Brake="9" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="InfinitiG35" displayName="Infiniti G35 Coupe" shortName="G35 Coupe" Make="Infiniti" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="50" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="9" Accel="4" Brake="10" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="JaguarEType" displayName="Jaguar E Type S" shortName="E Type S" Make="Jaguar" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="84" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="3" Accel="10" Brake="3" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="JaguarXJ220" displayName="Jaguar XJ220" shortName="XJ220" Make="Jaguar" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="39" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="2" Speed="9" Accel="2" Brake="3" Handl="2" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Koenigsegg" displayName="Koenigsegg CC" shortName="CC" Make="Koenigsegg" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="40" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="8" Accel="7" Brake="4" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="LanciaDelta" displayName="Lancia Delta Integrale Evo" shortName="Delta Integrale" Make="Lancia" carVersion="1" carDriveType="8" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="113" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="6" Accel="9" Brake="2" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="LanciaStratos" displayName="Lancia Stratos" shortName="Stratos" Make="Lancia" carVersion="1" carDriveType="8" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="78" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="10" Accel="6" Brake="3" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="LexusIS300" displayName="Lexus IS300" shortName="IS300" Make="Lexus" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="85" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="2" Speed="3" Accel="1" Brake="9" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Lexus_SC430" displayName="Lexus SC430" shortName="SC430" Make="Lexus" carVersion="1" carDriveType="1" audioFile="d:\media\cars\Stingray\Sine.audio.ini" Ordinal="22" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="3" Speed="10" Accel="8" Brake="4" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="LotusElan" displayName="Lotus Elan" shortName="Elan" Make="Lotus" carVersion="1" carDriveType="8" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="103" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="3" Speed="6" Accel="1" Brake="2" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="LotusElise" displayName="Lotus Elise" shortName="Elise" Make="Lotus" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="79" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="5" Accel="2" Brake="9" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="LotusEsprit" displayName="Lotus Esprit Turbo" shortName="Esprit Turbo" Make="Lotus" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="97" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="8" Accel="5" Brake="4" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Mazda3hatch" displayName="Mazda 3 Hatchback" shortName="3 Hatchback" Make="Mazda" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="107" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="2" Accel="7" Brake="3" Handl="2" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MazdaMiata" displayName="Mazda Miata" shortName="Miata" Make="Mazda" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="28" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="1" Accel="9" Brake="5" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MazdaProtege" displayName="Mazda Protege" shortName="Protege" Make="Mazda" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="49" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="3" Speed="9" Accel="9" Brake="2" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Mazda_RX7" displayName="Mazda RX7" shortName="RX7" Make="Mazda" carVersion="1" carDriveType="1" audioFile="d:\media\cars\Mazda_RX7\MazdaRX7.audio.ini" Ordinal="6" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="2" Speed="9" Accel="2" Brake="8" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MazdaRX72" displayName="Mazda RX-7" shortName="RX-7" Make="Mazda" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="133" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="3" Speed="5" Accel="4" Brake="3" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MazdaRX8" displayName="Mazda RX8" shortName="RX8" Make="Mazda" carVersion="1" carDriveType="1" audioFile="d:\media\cars\Mazda_RX7\MazdaRX7.audio.ini" Ordinal="31" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="9" Accel="10" Brake="0" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MclarenF1SLR" displayName="McLaren F1 SLR" shortName="F1 SLR" Make="McLaren" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="140" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="2" Speed="7" Accel="5" Brake="2" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Mercedes300SL" displayName="Mercedes 300SL" shortName="300SL" Make="Mercedes" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="11" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="2" Speed="7" Accel="5" Brake="8" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MercedesC32AMG" displayName="Mercedes C32 AMG" shortName="C32 AMG" Make="Mercedes" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="60" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="3" Speed="7" Accel="2" Brake="2" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MercedesCLKGTR" displayName="Mercedes CLK GTR" shortName="CLK GTR" Make="Mercedes" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="12" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="2" Speed="5" Accel="1" Brake="1" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MercedesCLK55" displayName="Mercedes CLK55 AMG" shortName="CLK55 AMG" Make="Mercedes" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="134" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="10" Accel="9" Brake="1" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MercedesSLR" displayName="Mercedes SLR Mclaren" shortName="SLR Mclaren" Make="Mercedes" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="132" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="2" Accel="1" Brake="5" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MiniCooper" displayName="Mini Cooper S" shortName="Cooper S" Make="Mini" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="108" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="8" Accel="1" Brake="1" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Mitsu3000GT" displayName="Mitsubishi 3000 GT" shortName="3000 GT" Make="Mitsubishi" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="45" Price="1" StartUnlocked="1" manufacturerid="3" BasePerformanceClass="1" Speed="4" Accel="4" Brake="5" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MitsuEclipseGSX" displayName="Mitsubishi Eclipse GSX" shortName="Eclipse GSX" Make="Mitsubishi" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="24" Price="1" StartUnlocked="1" manufacturerid="3" BasePerformanceClass="1" Speed="2" Accel="2" Brake="10" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MitsuEclipseGTS" displayName="Mitsubishi Eclipse GTS" shortName="Eclipse GTS" Make="Mitsubishi" carVersion="2" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="53" Price="1" StartUnlocked="1" manufacturerid="3" BasePerformanceClass="1" Speed="2" Accel="6" Brake="1" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MitsuFTO" displayName="Mitsubishi FTO" shortName="FTO" Make="Mitsubishi" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="130" Price="1" StartUnlocked="1" manufacturerid="3" BasePerformanceClass="4" Speed="1" Accel="9" Brake="5" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MitsuLancerVI" displayName="Mitsubishi Lancer Evolution VI" shortName="Lancer Evolutio" Make="Mitsubishi" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="121" Price="1" StartUnlocked="1" manufacturerid="3" BasePerformanceClass="3" Speed="4" Accel="2" Brake="1" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="LancerEVO8" displayName="Mitsubishi Lancer Evolution VIII" shortName="Lancer Evolutio" Make="Mitsubishi" carVersion="2" carDriveType="2" audioFile="d:\media\cars\LancerEVO8\MitsubishiEvo8.audio.ini" Ordinal="16" Price="1" StartUnlocked="1" manufacturerid="3" BasePerformanceClass="2" Speed="9" Accel="9" Brake="5" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Datsun240z" displayName="Datsun 240 z" shortName="240 z" Make="Nissan" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="76" Price="1" StartUnlocked="1" manufacturerid="7" BasePerformanceClass="0" Speed="7" Accel="6" Brake="6" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Nissan240SX" displayName="Nissan 240SX SE" shortName="240SX SE" Make="Nissan" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="131" Price="1" StartUnlocked="1" manufacturerid="7" BasePerformanceClass="3" Speed="4" Accel="7" Brake="7" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Nissan300Zx" displayName="Nissan 300zx" shortName="300zx" Make="Nissan" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="86" Price="1" StartUnlocked="1" manufacturerid="7" BasePerformanceClass="4" Speed="6" Accel="3" Brake="9" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Nissan350Z" displayName="Nissan 350 Z" shortName="350 Z" Make="Nissan" carVersion="2" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="27" Price="1" StartUnlocked="1" manufacturerid="7" BasePerformanceClass="2" Speed="7" Accel="7" Brake="9" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="NissanAltima" displayName="Nissan Altima" shortName="Altima" Make="Nissan" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="87" Price="1" StartUnlocked="1" manufacturerid="7" BasePerformanceClass="3" Speed="7" Accel="0" Brake="4" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="NissanR390" displayName="Nissan R390" shortName="R390" Make="Nissan" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="41" Price="1" StartUnlocked="1" manufacturerid="7" BasePerformanceClass="4" Speed="9" Accel="4" Brake="4" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="NissanSilvia" displayName="Nissan Silvia S15" shortName="Silvia S15" Make="Nissan" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="89" Price="1" StartUnlocked="1" manufacturerid="7" BasePerformanceClass="4" Speed="6" Accel="5" Brake="9" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="NissanSkylineR32" displayName="Nissan Skyline R32" shortName="Skyline R32" Make="Nissan" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="105" Price="1" StartUnlocked="1" manufacturerid="7" BasePerformanceClass="4" Speed="5" Accel="5" Brake="3" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="NissanSkyline" displayName="Nissan Skyline R34 GTR" shortName="Skyline R34 GTR" Make="Nissan" carVersion="2" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="92" Price="1" StartUnlocked="1" manufacturerid="7" BasePerformanceClass="2" Speed="3" Accel="8" Brake="7" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PaganiZonda" displayName="Pagani Zonda" shortName="Zonda" Make="Pagani" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="43" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="1" Accel="9" Brake="2" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PanozEsperante" displayName="Panoz Esperante GTLM" shortName="Esperante GTLM" Make="Panoz" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="136" Price="1" StartUnlocked="1" manufacturerid="16" BasePerformanceClass="3" Speed="8" Accel="10" Brake="1" Handl="2" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PanozLMP" displayName="Panoz LMP" shortName="LMP" Make="Panoz" carVersion="2" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="109" Price="1" StartUnlocked="1" manufacturerid="16" BasePerformanceClass="5" Speed="8" Accel="5" Brake="5" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Peugot206" displayName="Peugot 206" shortName="206" Make="Peugot" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="25" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="6" Accel="1" Brake="1" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="gto" displayName="Pontiac GTO" shortName="GTO" Make="Pontiac" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="101" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="9" Accel="7" Brake="9" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PontiacGTO68" displayName="Pontiac GTO" shortName="GTO" Make="Pontiac" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="112" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="2" Speed="9" Accel="6" Brake="6" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Porsche550" displayName="Porsche 550 Spyder" shortName="550 Spyder" Make="Porsche" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="75" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="1" Speed="2" Accel="3" Brake="8" Handl="4" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Porsche911GT2" displayName="Porsche 911 GT2" shortName="911 GT2" Make="Porsche" carVersion="1" carDriveType="4" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="118" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="0" Speed="7" Accel="10" Brake="7" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PorscheTurbo" displayName="Porsche 911 Turbo" shortName="911 Turbo" Make="Porsche" carVersion="1" carDriveType="4" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="88" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="2" Speed="4" Accel="5" Brake="4" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Porsche944" displayName="Porsche 944 Turbo" shortName="944 Turbo" Make="Porsche" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="90" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="2" Speed="9" Accel="5" Brake="9" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Porsche959" displayName="Porsche 959 Comfort" shortName="959 Comfort" Make="Porsche" carVersion="1" carDriveType="5" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="62" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="2" Speed="8" Accel="8" Brake="4" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Porsche962" displayName="Porsche 962C" shortName="962C" Make="Porsche" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="94" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="4" Speed="1" Accel="7" Brake="5" Handl="2" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Porsche996GT3" displayName="Porsche 996 GT3" shortName="996 GT3" Make="Porsche" carVersion="2" carDriveType="4" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="72" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="3" Speed="5" Accel="9" Brake="5" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PorscheBoxster" displayName="Porsche Boxster S" shortName="Boxster S" Make="Porsche" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="123" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="3" Speed="3" Accel="5" Brake="4" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PorscheCarrera" displayName="Porsche Carrera" shortName="Carrera" Make="Porsche" carVersion="1" carDriveType="4" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="15" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="1" Speed="4" Accel="2" Brake="6" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PorscheCarreraGT" displayName="Porsche Carrera GT" shortName="Carrera GT" Make="Porsche" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="73" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="3" Speed="9" Accel="8" Brake="0" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PorscheGT1" displayName="Porsche GT1" shortName="GT1" Make="Porsche" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="74" Price="1" StartUnlocked="1" manufacturerid="12" BasePerformanceClass="4" Speed="10" Accel="3" Brake="9" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="RenaultClio" displayName="Renault Clio" shortName="Clio" Make="Renault" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="137" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="3" Speed="3" Accel="5" Brake="2" Handl="2" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Saab93Viggen" displayName="Saab 93 Viggen" shortName="93 Viggen" Make="Saab" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="98" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="3" Speed="9" Accel="10" Brake="5" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="s7" displayName="Saleen S7" shortName="S7" Make="Saleen" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="102" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="2" Speed="10" Accel="7" Brake="5" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="SeatCupra" displayName="Seat Cupra GT" shortName="Cupra GT" Make="Seat" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="143" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="2" Speed="3" Accel="5" Brake="3" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ShelbySeries1" displayName="Shelby Series 1" shortName="Series 1" Make="Shelby" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="46" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="2" Accel="7" Brake="6" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Subaru22b" displayName="Subaru Impreza 22b" shortName="Impreza 22b" Make="Subaru" carVersion="1" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="80" Price="1" StartUnlocked="1" manufacturerid="8" BasePerformanceClass="3" Speed="5" Accel="9" Brake="9" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="WRX" displayName="Subaru WRX STi" shortName="WRX STi" Make="Subaru" carVersion="2" carDriveType="2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="5" Price="1" StartUnlocked="1" manufacturerid="8" BasePerformanceClass="2" Speed="4" Accel="10" Brake="10" Handl="10" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Toyota2000GT" displayName="Toyota 2000 GT" shortName="2000 GT" Make="Toyota" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="77" Price="1" StartUnlocked="1" manufacturerid="4" BasePerformanceClass="1" Speed="7" Accel="8" Brake="4" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaSolara" displayName="Toyota Camry Solara SE" shortName="Camry Solara SE" Make="Toyota" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="65" Price="1" StartUnlocked="1" manufacturerid="4" BasePerformanceClass="1" Speed="9" Accel="8" Brake="4" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Toyota_CelicaGTS" displayName="Toyota Celica GTS" shortName="Celica GTS" Make="Toyota" carVersion="2" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="14" Price="1" StartUnlocked="1" manufacturerid="4" BasePerformanceClass="1" Speed="1" Accel="4" Brake="7" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaGT1" displayName="Toyota GT1" shortName="GT1" Make="Toyota" carVersion="2" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="42" Price="1" StartUnlocked="1" manufacturerid="4" BasePerformanceClass="5" Speed="2" Accel="8" Brake="10" Handl="3" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaMR202" displayName="Toyota MR2 Spyder" shortName="MR2 Spyder" Make="Toyota" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="115" Price="1" StartUnlocked="1" manufacturerid="4" BasePerformanceClass="3" Speed="9" Accel="4" Brake="6" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaMR2" displayName="Toyota MR2 Turbo" shortName="MR2 Turbo" Make="Toyota" carVersion="1" carDriveType="7" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="32" Price="1" StartUnlocked="1" manufacturerid="4" BasePerformanceClass="3" Speed="4" Accel="1" Brake="5" Handl="8" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="supra" displayName="Toyota Supra" shortName="Supra" Make="Toyota" carVersion="2" carDriveType="1" audioFile="d:\media\cars\supra\ToyotaSupra.audio.ini" Ordinal="13" Price="1" StartUnlocked="1" manufacturerid="4" BasePerformanceClass="2" Speed="3" Accel="3" Brake="10" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaSupra" displayName="Toyota Supra Turbo 1992" shortName="Supra Turbo 199" Make="Toyota" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="124" Price="1" StartUnlocked="1" manufacturerid="4" BasePerformanceClass="1" Speed="0" Accel="4" Brake="4" Handl="6" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaTrueno" displayName="Toyota Trueno" shortName="Trueno" Make="Toyota" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="29" Price="1" StartUnlocked="1" manufacturerid="4" BasePerformanceClass="0" Speed="6" Accel="1" Brake="4" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="TVR_Cerbera" displayName="TVR Cerbera Speed 12" shortName="Cerbera Speed 1" Make="TVR" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="99" Price="1" StartUnlocked="1" manufacturerid="13" BasePerformanceClass="4" Speed="8" Accel="2" Brake="3" Handl="7" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="TVR_Tuscan" displayName="TVR Tuscan S" shortName="Tuscan S" Make="TVR" carVersion="2" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="51" Price="1" StartUnlocked="1" manufacturerid="13" BasePerformanceClass="3" Speed="6" Accel="7" Brake="2" Handl="5" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Vauxhall_220" displayName="Vauxhall 220 Turbo" shortName="220 Turbo" Make="Vauxhall" carVersion="1" carDriveType="7" audioFile="d:\media\cars\Vauxhall_220\VauxhallVX220.audio.ini" Ordinal="19" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="4" Speed="1" Accel="3" Brake="4" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="VW_Beetle" displayName="Volkswagen Beetle" shortName="Beetle" Make="Volkswagen" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="48" Price="1" StartUnlocked="1" manufacturerid="5" BasePerformanceClass="3" Speed="8" Accel="6" Brake="9" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="VW_Corrado" displayName="Volkswagen Corrado" shortName="Corrado" Make="Volkswagen" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="21" Price="1" StartUnlocked="1" manufacturerid="5" BasePerformanceClass="0" Speed="7" Accel="7" Brake="5" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="VWJettaVR6" displayName="Volkswagen Jetta GLX VR6" shortName="Jetta GLX VR6" Make="Volkswagen" carVersion="1" carDriveType="0" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="61" Price="1" StartUnlocked="1" manufacturerid="5" BasePerformanceClass="1" Speed="6" Accel="0" Brake="7" Handl="9" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="VolkswagenR32" displayName="Volkswagen R32" shortName="R32" Make="Volkswagen" carVersion="2" carDriveType="2" audioFile="d:\media\cars\Vauxhall_220\VauxhallVX220.audio.ini" Ordinal="20" Price="1" StartUnlocked="1" manufacturerid="5" BasePerformanceClass="1" Speed="2" Accel="3" Brake="4" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="VolvoS60" displayName="Volvo S60R" shortName="S60R" Make="Volvo" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="104" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="1" Speed="7" Accel="8" Brake="8" Handl="1" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="FordGT" displayName="Ford GT " shortName="" Make="" carVersion="1" carDriveType="1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="144" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="BentleySpeed8" displayName="Bentley Speed 8" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="145" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="OpelAstra" displayName="Opel Astra V8" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="146" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="LotusExige" displayName="Lotus Exige" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="147" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MercedesCL65" displayName="Mercedes CL 65" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="148" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari333SP12" displayName="Ferrari 333 SP #12" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="149" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MclarenF1" displayName="F1 GTR - BMW (#41 - Gulf Team Davidoff)" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="150" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="SkylineV35" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="151" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaAltezza" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="152" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaNSXR" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="153" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MugenIntegraR" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="154" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaNSX18Dome" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="155" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="LingenfelterVette" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="156" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="OpelSpeedster" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="157" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaNSXAutobacs" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="158" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaNSXNakajima" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="159" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HennesseyViper" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="160" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="SaleenS281" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="161" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MazdaMX5" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="162" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MinesCP9a" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="163" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaCelica18" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="164" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="BMWM3CSL" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="165" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="AudiS4Scca" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="166" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari355Challenge" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="167" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="DodgeViperCC23" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="168" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="DodgeViperCC22" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="169" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="FordMustang10" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="170" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MazdaRX8MS" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="171" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="DodgeViper51" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="172" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaMRS" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="173" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MugenCivicR" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="174" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="DodgeViper53" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="175" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="AcuraNSX42" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="176" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="DodgeViper1" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="177" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari550M" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="178" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Subaru25RS" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="179" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="SaleenS7R" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="180" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="GuldstrandVette" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="181" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="AudiRS6Scca" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="182" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="CorvetteZo673" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="183" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="LotusElise135R" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="184" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="TVRTuscanR" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="185" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MitsuLancer6TME" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="186" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaIntegraR" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="187" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="TomsZ382" displayName="Toms Z382 Soarer" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="188" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="VolvoS60R" displayName="Volvo S60R #24" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="189" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Nissan300Fairlady" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="190" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="OpelAstra6" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="191" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="NissanSkylineNUR" displayName="" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="192" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MazdaRX7Spirit" displayName="Mazda RX7 Spirit R" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="193" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MinesR34" displayName="Mines GTR R34" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="194" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PorscheGT3Scca" displayName="Porsche GT3 #23" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="195" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaSoarer" displayName="Toyota Soarer 430SCV" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="196" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="SubaruJGTC" displayName="Subaru WRX JGTC #77" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="197" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Nissan350ZHasemi" displayName="Nissan 350 Z Fairlady" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="198" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="CorvetteC53" displayName="Corvette C5 R #3" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="199" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Nissan350Fairlady" displayName="Nissan 350 Z Fairlady" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="200" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MitsuLancer8MR" displayName="Mitsubishi Lancer Evolution 8 MR" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="201" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="TkairaImpreza20b" displayName="Tommy Kaira Impreza 20b" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="202" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MugenS2000" displayName="Mugen S2000" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="203" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="TomsT020" displayName="Toms T020" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="204" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="PorscheGT323" displayName="Porsche 911 GT3 RS #23" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="205" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MercedesCLKDTM3" displayName="Mercedes CLK DTM #3" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="206" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Pagani17" displayName="Pagani Zonda #17" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="207" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="AudiR838" displayName="Audi R8 #38" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="208" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="AudiR84" displayName="Audi R8 #4" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="209" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="HondaNSXR97" displayName="Honda NSX Type R 1997" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="210" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="TomsW123" displayName="TomsW123" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="211" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="MugenNSX" displayName="Mugen NSX" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="212" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="NissanSkylineImpul" displayName="Nissan Skyline Team Impul #12" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="213" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaSupra36" displayName="Toyota Supra #36" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="214" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="NissanSilviaS14" displayName="Nissan Silvia S14" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="215" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ShelbyGT500" displayName="Shelby GT500K" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="216" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="ToyotaSupra1" displayName="Toyota Supra #1" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="217" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="NissanSkyline23" displayName="Nissan Skyline 23" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="218" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="CadillacCTSV16" displayName="Cadillac CTS-V" shortName=" #16" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="219" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="BMWM3GTR43" displayName="BMW M3 GTR #43" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="220" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="BMWM3GTR42" displayName="BMW M3 GTR #42" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="221" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+  <car name="Ferrari360C" displayName="Ferrari 360 Challenge Stradale" shortName="" Make="" carVersion="" carDriveType="" audioFile="" Ordinal="222" Price="1" StartUnlocked="1" manufacturerid="0" BasePerformanceClass="0" Speed="0" Accel="0" Brake="0" Handl="0" Rare="0">
+    <livery name="StockPaint" id="0" />
+    <bodystyle name="StockBody" id="0" />
+  </car>
+</carlist>

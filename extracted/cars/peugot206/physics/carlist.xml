@@ -1,0 +1,974 @@
+<?xml version='1.0' encoding='utf-8'?>
+<carlist>
+   <car name="CorvetteZR1" displayName="Corvette Z06" audioFile="d:\media\cars\CorvetteZR1\CorvetteZ06.audio.ini" oldaudioFile="d:\media\cars\CorvetteZR1\CorvetteZR1.audio.ini" Ordinal="0" Price="1">
+      <livery name="BaseCoat" id="0" />
+      <bodystyle name="StockBody" id="0" />
+   </car>
+   <car name="NSX" displayName="Acura NSX" audioFile="d:\media\cars\NSX\NSX.audio.ini" oldaudioFile="d:\media\cars\NSX\NSX.audio.ini" Ordinal="1" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+   <car name="SVTFocus" displayName="Focus SVT" audioFile="d:\media\cars\SVTFocus\SVTFocus.audio.ini" Ordinal="2" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+      <bodystyle name="Upgrade Body 1" id="1" />
+      <bodystyle name="Upgrade Body 2" id="2" />
+      <bodystyle name="Upgrade Body 3" id="3" />
+   </car>
+   <car name="AudiR8" displayName="Audi R8" audioFile="d:\media\cars\AudiR8\AudiR8.audio.ini" Ordinal="3" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <bodystyle name="StockBody" id="0" />
+   </car>
+   <car name="Stingray" displayName="1967 Stingray" audioFile="d:\media\cars\Stingray\Stingray.audio.ini" Ordinal="4" Price="1">
+      <livery name="Street Paint 01" id="0" />
+      <livery name="Street Paint 02" id="1" />
+      <livery name="Street Paint 03" id="2" />
+      <livery name="Street Paint 04" id="3" />
+      <livery name="Street Paint 05" id="4" />
+      <livery name="Street Paint 06" id="5" />
+      <livery name="Street Paint 07" id="6" />
+      <livery name="Street Paint 08" id="7" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+   <car name="WRX" displayName="Subaru WRX STi" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="5" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+  <car name="Mazda_RX7" displayName="Mazda RX7" audioFile="d:\media\cars\Mazda_RX7\MazdaRX7.audio.ini" Ordinal="6" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Honda_CivicR" displayName="Honda Civic Type R" audioFile="d:\media\cars\Honda_CivicR\HondaCivicR.audio.ini" Ordinal="7" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Ferrari_575" displayName="Ferrari 575M" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="8" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+ <car name="Acura_IntegraR" displayName="Acura Integra Type R" audioFile="d:\media\cars\Acura_IntegraR\AcuraIntegra.audio.ini" Ordinal="9" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Acura_RSX" displayName="Acura RSX Type S" audioFile="d:\media\cars\Acura_RSX\AcuraRSX.audio.ini" Ordinal="10" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+ <car name="Mercedes300SL" displayName="Mercedes 300SL" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="11" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+ <car name="MercedesCLKGTR" displayName="Mercedes CLK GTR" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="12" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+ <car name="supra" displayName="Toyota Supra" audioFile="d:\media\cars\supra\ToyotaSupra.audio.ini" Ordinal="13" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+ <car name="Toyota_CelicaGTS" displayName="Toyota Celica GTS" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="14" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+ <car name="PorscheCarrera" displayName="Porsche Carrera" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="15" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+ <car name="LancerEVO8" displayName="Mitsubishi Lancer EVO 8" audioFile="d:\media\cars\LancerEVO8\MitsubishiEvo8.audio.ini" Ordinal="16" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+ <car name="Audi_S4" displayName="Audi S4" audioFile="d:\media\cars\Audi_S4\AudiS4.audio.ini" Ordinal="17" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+ <car name="Audi_TT" displayName="Audi TT 3.2" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="18" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Vauxhall_220" displayName="Vauxhall 220 Turbo" audioFile="d:\media\cars\Vauxhall_220\VauxhallVX220.audio.ini" Ordinal="19" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="VolkswagenR32" displayName="Volkswagen R32" audioFile="d:\media\cars\Vauxhall_220\VauxhallVX220.audio.ini" Ordinal="20" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="VW_Corrado" displayName="Volkswagen Corrado" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="21" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Lexus_SC430" displayName="Lexus SC430" audioFile="d:\media\cars\Stingray\Sine.audio.ini" Ordinal="22" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Viper_GTS_ACR" displayName="Viper GTS ACR" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="23" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Ferrari360" displayName="Ferrari 360 Modena" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="26" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Nissan350Z" displayName="Nissan 350 Z" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="27" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="MazdaMiata" displayName="Mazda Miata" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="28" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="ToyotaTrueno" displayName="Toyota Trueno" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="29" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="HondaPrelude" displayName="Honda Prelude SH" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="30" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="MazdaRX8" displayName="Mazda RX8" audioFile="d:\media\cars\Mazda_RX7\MazdaRX7.audio.ini" Ordinal="31" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="ToyotaMR2" displayName="Toyota MR2 Turbo" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="32" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Ferrari250" displayName="Ferrari 250 GTO" audioFile="d:\media\cars\Ferrari250\Ferrari250.audio.ini" Ordinal="33" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="ACCobra" displayName="AC Shelby Cobra" audioFile="d:\media\cars\ACCobra\ACCobra.audio.ini" Ordinal="34" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="CadillacLMP" displayName="Cadillac LMP 2002" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="35" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="FerrariEnzo" displayName="Ferrari Enzo" audioFile="d:\media\cars\FerrariEnzo\FerrariEnzo.audio.ini" Ordinal="36" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="FerrariF50" displayName="Ferrari F50" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="37" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="FordGT40" displayName="Ford GT 40 Mk II" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="38" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="JaguarXJ220" displayName="Jaguar XJ220" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="39" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Koenigsegg" displayName="Koenigsegg CC" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="40" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="NissanR390" displayName="Nissan R390" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="41" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="ToyotaGT1" displayName="Toyota GT1" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="42" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="PaganiZonda" displayName="Pagani Zonda" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="43" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="CivicSI" displayName="Honda Civic SI" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="44" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Mitsu3000GT" displayName="Mitsubishi 3000 GT" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="45" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Maserati4200" displayName="Maserati 4200 Coupe" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="46" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Tiburon" displayName="Hyundai Tiburon" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="47" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="VW_Beetle" displayName="Volkswagen Beetle" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="48" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="MazdaProtege" displayName="Mazdaspeed Protege" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="49" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="InfinitiG35" displayName="Infiniti G35 Coupe" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="50" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="TVR_Tuscan" displayName="TVR Tuscan S" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="51" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="Hondadelsol" displayName="Honda Del Sol" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="52" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+<car name="MitsuEclipseGTS" displayName="Mitsubishi Eclipse GTS" audioFile="d:\media\cars\WRX\WRX.audio.ini" Ordinal="53" Price="1">
+      <livery name="Race Paint 01" id="0" />
+      <livery name="Race Paint 02" id="1" />
+      <livery name="Race Paint 03" id="2" />
+      <livery name="Race Paint 04" id="3" />
+      <livery name="Race Paint 05" id="4" />
+      <livery name="Race Paint 06" id="5" />
+      <livery name="Race Paint 07" id="6" />
+      <livery name="Race Paint 08" id="7" />
+      <livery name="Street Paint 01" id="8" />
+      <livery name="Street Paint 02" id="9" />
+      <livery name="Street Paint 03" id="10" />
+      <livery name="Street Paint 04" id="11" />
+      <livery name="Street Paint 05" id="12" />
+      <livery name="Street Paint 06" id="13" />
+      <livery name="Street Paint 07" id="14" />
+      <livery name="Street Paint 08" id="15" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+   <car name="AudioTestCar" displayName="AudioTestCar" audioFile="d:\media\cars\AudioTestCar\Audio\AudioTestCar.audio.ini" Ordinal="200" Price="1">
+      <livery name="Street Paint 01" id="0" />
+      <livery name="Street Paint 02" id="1" />
+      <livery name="Street Paint 03" id="2" />
+      <livery name="Street Paint 04" id="3" />
+      <livery name="Street Paint 05" id="4" />
+      <livery name="Street Paint 06" id="5" />
+      <livery name="Street Paint 07" id="6" />
+      <livery name="Street Paint 08" id="7" />
+      <bodystyle name="Stock Body" id="0" />
+   </car>
+</carlist>

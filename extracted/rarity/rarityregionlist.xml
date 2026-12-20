@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<RarityRegionList>
+	<Region DirName="NorthAmerica" NameUI="North America" /> 
+	<Region DirName="Europe" NameUI="Europe" /> 
+	<Region DirName="Asia" NameUI="Asia" /> 
+</RarityRegionList>

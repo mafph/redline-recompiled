@@ -1,0 +1,323 @@
+<?xml version="1.0"?>
+<RarityRegionDef>
+	<LevelRewards>
+		<L TitleID="31" DescID="32" NameID="33" TipID="34" TipNameID="35">
+		<Rewards
+		/></L>
+
+		<L TitleID="36" DescID="37" NameID="38" TipID="39" TipNameID="310">
+		<Rewards
+			PartDiscount="36"
+		/></L>
+
+		<L TitleID="311" DescID="312" NameID="313" TipID="314" TipNameID="315">
+		<Rewards
+			PartDiscount="86"
+		/></L>
+
+		<L TitleID="316" DescID="317" NameID="318" TipID="319" TipNameID="320">
+		<Rewards
+			PartDiscount="34"
+		/></L>
+
+		<L TitleID="321" DescID="322" NameID="323" TipID="324" TipNameID="325">
+		<Rewards
+			PartDiscount="37"
+		/></L>
+
+		<L TitleID="326" DescID="327" NameID="328" TipID="329" TipNameID="330">
+		<Rewards
+			CareerCarUnlock="204"
+			CareerCarUnlock="211"
+			CareerCarUnlock="188"
+			CareerCarGift="188"
+		/></L>
+
+		<L TitleID="331" DescID="332" NameID="333" TipID="334" TipNameID="335">
+		<Rewards
+			PartDiscount="85"
+		/></L>
+
+		<L TitleID="336" DescID="337" NameID="338" TipID="339" TipNameID="340">
+		<Rewards
+			PartDiscount="33"
+		/></L>
+
+		<L TitleID="341" DescID="342" NameID="343" TipID="344" TipNameID="345">
+		<Rewards
+			PartDiscount="88"
+		/></L>
+
+		<L TitleID="346" DescID="347" NameID="348" TipID="349" TipNameID="350">
+		<Rewards
+			PartDiscount="91"
+		/></L>
+
+		<L TitleID="351" DescID="352" NameID="353" TipID="354" TipNameID="355">
+		<Rewards
+			CareerCarUnlock="153"
+			CareerCarUnlock="174"
+			CareerCarUnlock="203"
+			CareerCarUnlock="210"
+			CareerCarUnlock="154"
+			CareerCarGift="154"
+		/></L>
+
+		<L TitleID="356" DescID="357" NameID="358" TipID="359" TipNameID="360">
+		<Rewards
+			PartDiscount="64"
+		/></L>
+
+		<L TitleID="361" DescID="362" NameID="363" TipID="364" TipNameID="365">
+		<Rewards
+			PartDiscount="90"
+		/></L>
+
+		<L TitleID="366" DescID="367" NameID="368" TipID="369" TipNameID="370">
+		<Rewards
+			PartDiscount="63"
+		/></L>
+
+		<L TitleID="371" DescID="372" NameID="373" TipID="374" TipNameID="375">
+		<Rewards
+			PartDiscount="87"
+		/></L>
+
+		<L TitleID="376" DescID="377" NameID="378" TipID="379" TipNameID="380">
+		<Rewards
+			CareerCarUnlock="145"
+			CareerCarUnlock="39"
+			CareerCarUnlock="84"
+			CareerCarUnlock="103"
+			CareerCarUnlock="51"
+			CareerCarUnlock="19"
+			CareerCarUnlock="141"
+			CareerCarUnlock="120"
+			CareerCarGift="120"
+		/></L>
+
+		<L TitleID="381" DescID="382" NameID="383" TipID="384" TipNameID="385">
+		<Rewards
+			PartDiscount="97"
+		/></L>
+
+		<L TitleID="386" DescID="387" NameID="388" TipID="389" TipNameID="390">
+		<Rewards
+			PartDiscount="93"
+		/></L>
+
+		<L TitleID="391" DescID="392" NameID="393" TipID="394" TipNameID="395">
+		<Rewards
+			PartDiscount="94"
+		/></L>
+
+		<L TitleID="396" DescID="397" NameID="398" TipID="399" TipNameID="3100">
+		<Rewards
+			PartDiscount="39"
+		/></L>
+
+		<L TitleID="3101" DescID="3102" NameID="3103" TipID="3104" TipNameID="3105">
+		<Rewards
+			CareerCarUnlock="157"
+			CareerCarUnlock="11"
+			CareerCarUnlock="132"
+			CareerCarUnlock="62"
+			CareerCarUnlock="72"
+			CareerCarUnlock="148"
+			CareerCarGift="148"
+		/></L>
+
+		<L TitleID="3106" DescID="3107" NameID="3108" TipID="3109" TipNameID="3110">
+		<Rewards
+			PartDiscount="66"
+		/></L>
+
+		<L TitleID="3111" DescID="3112" NameID="3113" TipID="3114" TipNameID="3115">
+		<Rewards
+			PartDiscount="95"
+		/></L>
+
+		<L TitleID="3116" DescID="3117" NameID="3118" TipID="3119" TipNameID="3120">
+		<Rewards
+			PartDiscount="92"
+		/></L>
+
+		<L TitleID="3121" DescID="3122" NameID="3123" TipID="3124" TipNameID="3125">
+		<Rewards
+			PartDiscount="65"
+		/></L>
+
+		<L TitleID="3126" DescID="3127" NameID="3128" TipID="3129" TipNameID="3130">
+		<Rewards
+			CareerCarUnlock="8"
+			CareerCarUnlock="59"
+			CareerCarUnlock="67"
+			CareerCarUnlock="114"
+			CareerCarUnlock="129"
+			CareerCarUnlock="26"
+			CareerCarGift="26"
+		/></L>
+
+		<L TitleID="3131" DescID="3132" NameID="3133" TipID="3134" TipNameID="3135">
+		<Rewards
+			PartDiscount="44"
+		/></L>
+
+		<L TitleID="3136" DescID="3137" NameID="3138" TipID="3139" TipNameID="3140">
+		<Rewards
+			PartDiscount="2"
+		/></L>
+
+		<L TitleID="3141" DescID="3142" NameID="3143" TipID="3144" TipNameID="3145">
+		<Rewards
+			PartDiscount="1"
+		/></L>
+
+		<L TitleID="3146" DescID="3147" NameID="3148" TipID="3149" TipNameID="3150">
+		<Rewards
+			PartDiscount="0"
+		/></L>
+
+		<L TitleID="3151" DescID="3152" NameID="3153" TipID="3154" TipNameID="3155">
+		<Rewards
+			CareerCarUnlock="163"
+			CareerCarUnlock="230"
+			CareerCarUnlock="234"
+			CareerCarUnlock="202"
+			CareerCarUnlock="194"
+			CareerCarGift="194"
+		/></L>
+
+		<L TitleID="3156" DescID="3157" NameID="3158" TipID="3159" TipNameID="3160">
+		<Rewards
+			PartDiscount="71"
+		/></L>
+
+		<L TitleID="3161" DescID="3162" NameID="3163" TipID="3164" TipNameID="3165">
+		<Rewards
+			PartDiscount="100"
+		/></L>
+
+		<L TitleID="3166" DescID="3167" NameID="3168" TipID="3169" TipNameID="3170">
+		<Rewards
+			PartDiscount="68"
+		/></L>
+
+		<L TitleID="3171" DescID="3172" NameID="3173" TipID="3174" TipNameID="3175">
+		<Rewards
+			PartDiscount="69"
+		/></L>
+
+		<L TitleID="3176" DescID="3177" NameID="3178" TipID="3179" TipNameID="3180">
+		<Rewards
+			CareerCarUnlock="40"
+			CareerCarGift="40"
+		/></L>
+
+		<L TitleID="3181" DescID="3182" NameID="3183" TipID="3184" TipNameID="3185">
+		<Rewards
+			PartDiscount="5"
+		/></L>
+
+		<L TitleID="3186" DescID="3187" NameID="3188" TipID="3189" TipNameID="3190">
+		<Rewards
+			PartDiscount="70"
+		/></L>
+
+		<L TitleID="3191" DescID="3192" NameID="3193" TipID="3194" TipNameID="3195">
+		<Rewards
+			PartDiscount="102"
+		/></L>
+
+		<L TitleID="3196" DescID="3197" NameID="3198" TipID="3199" TipNameID="3200">
+		<Rewards
+			PartDiscount="3"
+		/></L>
+
+		<L TitleID="3201" DescID="3202" NameID="3203" TipID="3204" TipNameID="3205">
+		<Rewards
+			CareerCarUnlock="155"
+			CareerCarUnlock="158"
+			CareerCarUnlock="212"
+			CareerCarUnlock="198"
+			CareerCarUnlock="213"
+			CareerCarUnlock="214"
+			CareerCarUnlock="217"
+			CareerCarUnlock="243"
+			CareerCarUnlock="197"
+			CareerCarGift="197"
+		/></L>
+
+		<L TitleID="3206" DescID="3207" NameID="3208" TipID="3209" TipNameID="3210">
+		<Rewards
+			PartDiscount="104"
+		/></L>
+
+		<L TitleID="3211" DescID="3212" NameID="3213" TipID="3214" TipNameID="3215">
+		<Rewards
+			PartDiscount="6"
+		/></L>
+
+		<L TitleID="3216" DescID="3217" NameID="3218" TipID="3219" TipNameID="3220">
+		<Rewards
+			PartDiscount="99"
+		/></L>
+
+		<L TitleID="3221" DescID="3222" NameID="3223" TipID="3224" TipNameID="3225">
+		<Rewards
+			PartDiscount="4"
+		/></L>
+
+		<L TitleID="3226" DescID="3227" NameID="3228" TipID="3229" TipNameID="3230">
+		<Rewards
+			CareerCarUnlock="70"
+			CareerCarUnlock="140"
+			CareerCarUnlock="220"
+			CareerCarUnlock="191"
+			CareerCarUnlock="146"
+			CareerCarUnlock="221"
+			CareerCarGift="221"
+		/></L>
+
+		<L TitleID="3231" DescID="3232" NameID="3233" TipID="3234" TipNameID="3235">
+		<Rewards
+			CareerCarUnlock="225"
+			CareerCarUnlock="236"
+			CareerCarUnlock="235"
+			CareerCarGift="235"
+		/></L>
+
+		<L TitleID="3236" DescID="3237" NameID="3238" TipID="3239" TipNameID="3240">
+		<Rewards
+			CareerCarUnlock="73"
+			CareerCarGift="73"
+		/></L>
+
+		<L TitleID="3241" DescID="3242" NameID="3243" TipID="3244" TipNameID="3245">
+		<Rewards
+			CareerCarUnlock="36"
+			CareerCarGift="36"
+		/></L>
+
+		<L TitleID="3246" DescID="3247" NameID="3248" TipID="3249" TipNameID="3250">
+		<Rewards
+			CareerCarUnlock="139"
+			CareerCarGift="139"
+		/></L>
+
+		<L TitleID="3251" DescID="3252" NameID="3253" TipID="3254" TipNameID="3255">
+		<Rewards
+			CareerCarUnlock="99"
+			CareerCarGift="99"
+		/></L>
+
+	</LevelRewards>
+
+
+	<StartingCarRarity>
+		<C Id="0" Rarity="1"/> <C Id="1" Rarity="1"/> <C Id="2" Rarity="1"/> <C Id="3" Rarity="1"/>
+		<C Id="4" Rarity="1"/> <C Id="5" Rarity="1"/> <C Id="6" Rarity="1"/> <C Id="7" Rarity="1"/>
+		<C Id="8" Rarity="1"/> <C Id="9" Rarity="1"/> <C Id="10" Rarity="1"/> <C Id="11" Rarity="1"/>
+	</StartingCarRarity>
+
+</RarityRegionList>

@@ -1,0 +1,65 @@
+
+============================================================
+REDLINE RECOMPILED CHEAT - INSTALLATION INSTRUCTIONS
+============================================================
+
+MODIFIED FILES (in extracted/mega_ca2/):
+----------------------------------------
+1. cars/carlist_e3.xml
+   - All 231 cars: Price=$1, StartUnlocked=Yes, Rare=No
+
+2. careersettings/partdiscounts.xml
+   - All parts: 100% discount (FREE)
+
+3. careersettings/playerleveldef.xml
+   - All 55 levels: 0 XP required (instant max level)
+
+4. careersettings/partrarity.xml
+   - All parts: 0.0 rarity (common)
+
+5. rarity/europe/rarityregiondef.xml
+   - All level rewards: 100% part discount
+   - All 231 cars unlocked at every level
+   - Starting cars: all common (rarity 0)
+
+6. rarity/northamerica/rarityregiondef.xml
+   - Same as Europe
+
+7. rarity/asia/rarityregiondef.xml
+   - Same as Europe
+
+INSTALLATION OPTIONS:
+---------------------
+
+OPTION 1: Loose Files (Recommended - easiest)
+---------------------------------------------
+1. Copy the entire "extracted/mega_ca2" folder to your game directory
+2. Rename or backup the original "Mega.ca2" file
+3. The game may read loose files from the folder structure
+4. If the game has a "mods" folder or similar, place it there
+
+OPTION 2: Repack Mega.ca2 (If loose files don't work)
+-----------------------------------------------------
+The Mega.ca2 format needs to be reverse-engineered to repack.
+Check if the game provides a packer tool, or use the unpack_mega.py
+logic to create a repacker.
+
+OPTION 3: Use a Mod Loader
+--------------------------
+If the game supports mod loaders (like Reloaded-II, Special K, etc.),
+create a mod that redirects file reads to the modified files.
+
+TESTING:
+--------
+1. Start the game
+2. Go to Career mode
+3. All cars should be available for $1
+4. All parts should be free (100% discount)
+5. You should level up instantly
+6. All parts should be common rarity
+
+BACKUP:
+-------
+Original Mega.ca2 backed up to: mega_ca2_backup/Mega.ca2.orig
+
+============================================================
