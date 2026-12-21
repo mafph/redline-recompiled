@@ -46,6 +46,10 @@ static struct {
     char link[64], target[GPATH];
 } g_links[MAX_LINKS] = {{"\\??\\D:", "\\Device\\CdRom0"}};
 
+/* Delta-Patch forward declarations (definiert weiter unten, nach Nt-Funktionen) */
+static int mod_delta_bkg_path(const char *rel, char *out, size_t out_cap);
+static uint8_t *apply_delta_patch(const char *host_path, const char *bkg_path, int64_t *out_size);
+
 /* ---------------- paths ---------------- */
 
 static void ansi_read(uint32_t str, char *out, size_t cap) {
