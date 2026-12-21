@@ -145,8 +145,11 @@ def build_ca2_delta(src_ca2, archive_bytes, out_dir, base_name):
 
     # Write .bkg with only changed chunks (BKG1 header + per-chunk entries)
     bkg_path = os.path.join(out_dir, f"{base_name}.ca2.bkg")
+    # last_ulen = uncompressed size of the last chunk of the modified archive.
+    # mods_bkgdinst() validates hdr[2] >= 1, so this must be non-zero.
+    last_ulen = len(archive_bytes) % CHUNK_SIZE or CHUNK_SIZE
     with open(bkg_path, "wb") as bf:
-        bf.write(struct.pack("<4s2I", b"BKG1", len(changed), 0))
+        bf.write(struct.pack("<4s2I", b"BKG1", len(changed), last_ulen))
         for idx, off, comp, new_u, sha1 in changed:
             bf.write(struct.pack("<2I20s", off, len(comp), sha1))
 
