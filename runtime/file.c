@@ -844,9 +844,31 @@ static uint32_t k_NtQuerySymbolicLinkObject(X86Ctx *c, const uint32_t *a) {
     return STATUS_SUCCESS;
 }
 
+/* Alle .bkg-Sidecar-Pfade für einen Gast-Relativpfad über alle aktiven Mods.
+ * Gibt die Anzahl der gefundenen Pfade zurück (max. max). Die Pfade sind in
+ * Mod-Reihenfolge (mods_init: name-sortiert) aufgelistet; spätere Mods
+ * überschreiben frühere beim Chunk-Merge. */
+static int mod_bkg_paths(const char *rel, char paths[][MAX_PATH], int max) {
+    char mods_dir[MAX_PATH];
+    snprintf(mods_dir, sizeof mods_dir, "%s\\..\\mods", guest_path_root());
+    int n = 0;
+    for (int i = 0; i < g_nmods && n < max; i++) {
+        if (!mods_on(i)) continue;
+        char p[MAX_PATH];
+        snprintf(p, sizeof p, "%s\\%s\\%s", mods_dir, g_mod_name[i], rel);
+        char bkg[MAX_PATH];
+        snprintf(bkg, sizeof bkg, "%s.bkg", p);
+        if (GetFileAttributesA(bkg) != INVALID_FILE_ATTRIBUTES) {
+            snprintf(paths[n], MAX_PATH, "%s", bkg);
+            n++;
+        }
+    }
+    return n;
+}
+
 void mods_bkgdinst(void) {
     mods_init();
-    if (!g_nmodfiles || M32(0x10000u) != 0x48454258u /* "XBEH" */) return;
+    if (!g_nmods || M32(0x10000u) != 0x48454258u /* "XBEH" */) return;
     uint32_t base = M32(0x10104u), nsec = M32(0x1011Cu), sechdr = M32(0x10120u);
     if (!base || nsec > 128) return;
     uint32_t sh = 0;
@@ -879,31 +901,51 @@ void mods_bkgdinst(void) {
         const uint32_t *fe = (const uint32_t *)(old + 20 + 20 * i);
         const char *src = strs + fe[0];
         if (!starts_with_i(src, "D:\\")) continue;
-        const char *mhost = mod_file(src + 2);
-        if (!mhost) continue;
-        char bkg_path[MAX_PATH];
-        snprintf(bkg_path, sizeof bkg_path, "%s.bkg", mhost);
-        FILE *fp = fopen(bkg_path, "rb");
-        if (!fp) {
-            fprintf(stderr, "[mods] warning: %s has no .bkg manifest\n", mhost);
-            continue;
-        }
-        uint32_t hdr[3] = {0};
-        if (fread(hdr, 4, 3, fp) == 3 && hdr[0] == 0x31474B42u /* "BKG1" */ &&
-            hdr[1] >= 1 && hdr[1] <= 4096 && hdr[2] >= 1 && hdr[2] <= 0x400000u) {
-            uint32_t cn = hdr[1], last_ulen = hdr[2];
-            uint8_t *cb = malloc((size_t)cn * 28);
-            if (cb && fread(cb, 28, cn, fp) == cn && fgetc(fp) == EOF) {
-                rep_chunks[i] = cb;
-                rep_cn[i] = cn;
-                rep_last[i] = last_ulen;
-                any = 1;
-                fprintf(stderr, "[mods] BKGDINST updated for %s (%u chunks, last %u B)\n", src, cn, last_ulen);
-            } else {
-                free(cb);
+        char bkg_paths[MAX_MODS][MAX_PATH];
+        int nbkg = mod_bkg_paths(src + 2, bkg_paths, MAX_MODS);
+        if (nbkg == 0) continue;
+
+        const uint32_t *fe_i = (const uint32_t *)(old + 20 + 20 * i);
+        uint32_t cstart = fe_i[2];
+        uint32_t cn = fe_i[3];
+        uint8_t *merged = malloc((size_t)cn * 28);
+        if (!merged) continue;
+        memcpy(merged, old_chunks + 28 * cstart, (size_t)cn * 28);
+
+        for (int j = 0; j < nbkg; j++) {
+            FILE *fp = fopen(bkg_paths[j], "rb");
+            if (!fp) continue;
+            uint32_t hdr[3] = {0};
+            if (fread(hdr, 4, 3, fp) == 3 && hdr[0] == 0x31474B42u /* "BKG1" */ &&
+                hdr[1] >= 1 && hdr[1] <= 4096 && hdr[2] >= 1 && hdr[2] <= 0x400000u) {
+                uint32_t bcn = hdr[1];
+                uint8_t *bcb = malloc((size_t)bcn * 28);
+                if (bcb && fread(bcb, 28, bcn, fp) == bcn && fgetc(fp) == EOF) {
+                    /* Merge: jedes .bkg-Eintrag nach Offset passend ersetzen.
+                     * Spätere Mods gewinnen bei gleicher Chunk-Position. */
+                    for (uint32_t k = 0; k < bcn; k++) {
+                        uint32_t boff = *(uint32_t *)(bcb + 28 * k);
+                        for (uint32_t m = 0; m < cn; m++) {
+                            uint32_t moff = *(uint32_t *)(merged + 28 * m);
+                            if (moff == boff) {
+                                memcpy(merged + 28 * m, bcb + 28 * k, 28);
+                                break;
+                            }
+                        }
+                    }
+                    any = 1;
+                    fprintf(stderr, "[mods] BKGDINST merged %s from %s (%u chunks)\n",
+                            src, bkg_paths[j], bcn);
+                } else {
+                    free(bcb);
+                }
             }
+            fclose(fp);
         }
-        fclose(fp);
+
+        rep_chunks[i] = merged;
+        rep_cn[i] = cn;
+        rep_last[i] = fe_i[4];
     }
 
     if (any) {
