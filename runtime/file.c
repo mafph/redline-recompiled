@@ -36,6 +36,9 @@ typedef struct {
     int unbuffered;   /* opened with FILE_NO_INTERMEDIATE_BUFFERING: whole-sector writes */
     int has_eof;      /* end of file as the title last set it (or found at open) ... */
     int64_t eof;      /* ... see rw() */
+    uint8_t *mem_buf; /* delta-patched file data in memory (NULL => read from disk handle h) */
+    int64_t mem_size; /* size of patched data in mem_buf */
+    int64_t mem_pos;  /* current read position for non-positioned reads into mem_buf */
     char guest[GPATH], host[MAX_PATH];
 } HFile;
 static HFile g_files[MAX_FILES];
@@ -315,27 +318,56 @@ static uint32_t open_file(X86Ctx *c, uint32_t out_handle, uint32_t access, uint3
     }
 
     HANDLE h = INVALID_HANDLE_VALUE;
+    int delta_patched = 0;
+    uint8_t *delta_buf = NULL;
+    int64_t delta_size = 0;
     if (!is_dir) {
-        static const DWORD dispositions[] = {CREATE_ALWAYS, OPEN_EXISTING, CREATE_NEW, OPEN_ALWAYS,
-                                             TRUNCATE_EXISTING, CREATE_ALWAYS};
-        DWORD disp = disposition < 6 ? dispositions[disposition] : OPEN_EXISTING;
-        int writable = (access & (0x40000000u /* GENERIC_WRITE */ | 0x2 /* FILE_WRITE_DATA */ | 0x4 | 0x10000000u)) != 0;
-        if (dev == 1) writable = 0; /* never write into the extracted disc */
-        gil_release();
-        h = CreateFileA(host, GENERIC_READ | (writable ? GENERIC_WRITE : 0),
-                        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, disp, FILE_ATTRIBUTE_NORMAL, NULL);
-        DWORD err = GetLastError();
-        gil_acquire();
-        QueryPerformanceCounter(&q1), QueryPerformanceFrequency(&qf);
-        double ms = (q1.QuadPart - q0.QuadPart) * 1000.0 / qf.QuadPart;
-        if (ms > 20) fprintf(stderr, "[file] opening %s took %.0f ms\n", guest, ms);
-        if (h == INVALID_HANDLE_VALUE) {
-            uint32_t st = status_from_win32(err);
-            iosb(iosb_va, st, exists ? 1 : 5);
-            if (flog())
-                fprintf(stderr, "[file] open %s -> %08X (disposition %u, options %08X, access %08X)\n", guest, st,
-                        disposition, options, access);
-            return st;
+        /* Delta-Patch: dev==1 (CdRom0), lesen (disposition==1),
+         * mod_file() ersetzt KEINE ganze Datei, .bkg-Sidecar existiert.
+         * Dann Originaldatei in Speicher, geänderte Chunks aus .XXXX
+         * überschreiben, kein Disk-Handle. */
+        if (dev == 1 && disposition == 1) {
+            const char *mod_replacement = NULL;
+            if (starts_with_i(guest, "\\Device\\CdRom0")) {
+                mod_replacement = mod_file(guest + strlen("\\Device\\CdRom0"));
+            }
+            if (!mod_replacement) {
+                char rel[GPATH];
+                if (starts_with_i(guest, "\\Device\\CdRom0")) {
+                    snprintf(rel, sizeof rel, "%s", guest + strlen("\\Device\\CdRom0") + 1);
+                } else {
+                    snprintf(rel, sizeof rel, "%s", guest);
+                }
+                char bkg_path[MAX_PATH];
+                if (mod_delta_bkg_path(rel, bkg_path, MAX_PATH)) {
+                    delta_buf = apply_delta_patch(host, bkg_path, &delta_size);
+                    if (delta_buf) delta_patched = 1;
+                }
+            }
+        }
+
+        if (!delta_patched) {
+            static const DWORD dispositions[] = {CREATE_ALWAYS, OPEN_EXISTING, CREATE_NEW, OPEN_ALWAYS,
+                                                 TRUNCATE_EXISTING, CREATE_ALWAYS};
+            DWORD disp = disposition < 6 ? dispositions[disposition] : OPEN_EXISTING;
+            int writable = (access & (0x40000000u /* GENERIC_WRITE */ | 0x2 /* FILE_WRITE_DATA */ | 0x4 | 0x10000000u)) != 0;
+            if (dev == 1) writable = 0; /* never write into the extracted disc */
+            gil_release();
+            h = CreateFileA(host, GENERIC_READ | (writable ? GENERIC_WRITE : 0),
+                            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, disp, FILE_ATTRIBUTE_NORMAL, NULL);
+            DWORD err = GetLastError();
+            gil_acquire();
+            QueryPerformanceCounter(&q1), QueryPerformanceFrequency(&qf);
+            double ms = (q1.QuadPart - q0.QuadPart) * 1000.0 / qf.QuadPart;
+            if (ms > 20) fprintf(stderr, "[file] opening %s took %.0f ms\n", guest, ms);
+            if (h == INVALID_HANDLE_VALUE) {
+                uint32_t st = status_from_win32(err);
+                iosb(iosb_va, st, exists ? 1 : 5);
+                if (flog())
+                    fprintf(stderr, "[file] open %s -> %08X (disposition %u, options %08X, access %08X)\n", guest, st,
+                            disposition, options, access);
+                return st;
+            }
         }
         if (!exists) info = 2;
         else if (disposition == 4 || disposition == 5) info = 3; /* FILE_OVERWRITTEN */
@@ -376,9 +408,16 @@ static uint32_t open_file(X86Ctx *c, uint32_t out_handle, uint32_t access, uint3
     M32(fs_ctx + 0x1C) = i + 1;
     M32(obj + 8) = fs_ctx;
     g_files[i] = (HFile){obj, h, INVALID_HANDLE_VALUE, is_dir};
-    LARGE_INTEGER size;
-    if ((options & 8) && !is_dir && GetFileSizeEx(h, &size)) /* FILE_NO_INTERMEDIATE_BUFFERING */
-        g_files[i].unbuffered = 1, g_files[i].has_eof = 1, g_files[i].eof = size.QuadPart;
+    if (delta_patched) {
+        g_files[i].mem_buf = delta_buf;
+        g_files[i].mem_size = delta_size;
+        g_files[i].mem_pos = 0;
+        fprintf(stderr, "[file] delta-patch %s -> %lld bytes\n", guest, (long long)delta_size);
+    } else {
+        LARGE_INTEGER size;
+        if ((options & 8) && !is_dir && GetFileSizeEx(h, &size)) /* FILE_NO_INTERMEDIATE_BUFFERING */
+            g_files[i].unbuffered = 1, g_files[i].has_eof = 1, g_files[i].eof = size.QuadPart;
+    }
     snprintf(g_files[i].guest, GPATH, "%s", guest);
     snprintf(g_files[i].host, MAX_PATH, "%s", host);
     M32(out_handle) = obj;
@@ -402,6 +441,7 @@ int file_close(uint32_t handle) {
     if (!f) return 0;
     if (f->h != INVALID_HANDLE_VALUE) CloseHandle(f->h);
     if (f->find != INVALID_HANDLE_VALUE) FindClose(f->find);
+    free(f->mem_buf); /* delta-patch buffer freigeben, falls allokiert */
     memset(f, 0, sizeof *f);
     M8(handle) = 0;
     return 1;
@@ -436,10 +476,23 @@ static void empty_dir(const char *dir) {
 static uint32_t rw(X86Ctx *c, const uint32_t *a, int write) {
     /* (FileHandle, Event, ApcRoutine, ApcContext, IoStatusBlock, Buffer, Length, *ByteOffset) */
     HFile *f = file_of(a[0]);
-    if (!f || f->h == INVALID_HANDLE_VALUE) return STATUS_INVALID_HANDLE; /* dirs only via a raw image */
+    if (!f || (!f->mem_buf && f->h == INVALID_HANDLE_VALUE)) return STATUS_INVALID_HANDLE; /* dirs only via a raw image */
     DWORD done = 0;
-    BOOL ok;
-    if (!write && a[7]) { /* a read at an offset leaves the guest lock while the disk works (a hard drive stalled
+    BOOL ok = TRUE;
+    if (f->mem_buf && !write) {
+        /* Lesen aus delta-patched-Memory-Buffer */
+        uint64_t at;
+        if (a[7]) at = M64(a[7]);
+        else { at = (uint64_t)f->mem_pos; }
+        if (at >= (uint64_t)f->mem_size) { done = 0; ok = FALSE; } /* EOF */
+        else {
+            uint64_t avail = (uint64_t)f->mem_size - at;
+            uint64_t copy = (uint64_t)a[6] < avail ? (uint64_t)a[6] : avail;
+            memcpy(g_mem + a[5], f->mem_buf + (size_t)at, (size_t)copy);
+            done = (DWORD)copy;
+            if (!a[7]) f->mem_pos += (int64_t)copy;
+        }
+    } else if (!write && a[7]) { /* a read at an offset leaves the guest lock while the disk works (a hard drive stalled
                            * every thread); positioned, so another thread's use of the handle cannot move it */
         uint64_t at = M64(a[7]);
         OVERLAPPED o = {.Offset = (DWORD)at, .OffsetHigh = (DWORD)(at >> 32)};
@@ -542,7 +595,10 @@ static uint32_t k_NtQueryInformationFile(X86Ctx *c, const uint32_t *a) {
         break;
     case 14: { /* FilePositionInformation */
         LARGE_INTEGER zero = {0}, pos = {0};
-        if (!f->is_dir) SetFilePointerEx(f->h, zero, &pos, FILE_CURRENT);
+        if (!f->is_dir) {
+            if (f->mem_buf) pos.QuadPart = f->mem_pos;
+            else SetFilePointerEx(f->h, zero, &pos, FILE_CURRENT);
+        }
         M64(out) = (uint64_t)pos.QuadPart; len = 8;
         break;
     }
@@ -579,12 +635,14 @@ static uint32_t k_NtSetInformationFile(X86Ctx *c, const uint32_t *a) {
     }
     case 14: /* FilePositionInformation */
         v.QuadPart = (LONGLONG)M64(a[2]);
-        SetFilePointerEx(f->h, v, NULL, FILE_BEGIN);
+        if (f->mem_buf) f->mem_pos = v.QuadPart;
+        else SetFilePointerEx(f->h, v, NULL, FILE_BEGIN);
         break;
     case 19:   /* FileAllocationInformation: reserves space; only shrinks the file if it is smaller than it */
     case 20: { /* FileEndOfFileInformation */
         LARGE_INTEGER zero = {0}, pos, size;
         v.QuadPart = (LONGLONG)M64(a[2]);
+        if (f->mem_buf) break; /* delta-patched: read-only, nothing to resize */
         if (a[4] == 19 && (!GetFileSizeEx(f->h, &size) || v.QuadPart >= size.QuadPart)) break;
         if (a[4] == 20) f->has_eof = 1, f->eof = v.QuadPart;
         SetFilePointerEx(f->h, zero, &pos, FILE_CURRENT);
@@ -842,6 +900,85 @@ static uint32_t k_NtQuerySymbolicLinkObject(X86Ctx *c, const uint32_t *a) {
     M16(a[1]) = len;
     if (a[2]) M32(a[2]) = len;
     return STATUS_SUCCESS;
+}
+
+/* Einzelner .bkg-Sidecar-Pfad für einen Gast-Relativpfad (erster gefundener Mod).
+ * Gibt 1 zurück und Pfad in out, sonst 0. */
+static int mod_delta_bkg_path(const char *rel, char *out, size_t out_cap) {
+    char mods_dir[MAX_PATH];
+    snprintf(mods_dir, sizeof mods_dir, "%s\\..\\mods", guest_path_root());
+    for (int i = 0; i < g_nmods; i++) {
+        if (!mods_on(i)) continue;
+        char p[MAX_PATH];
+        snprintf(p, sizeof p, "%s\\%s\\%s", mods_dir, g_mod_name[i], rel);
+        size_t len = strlen(p);
+        if (len + 5 > out_cap) continue;
+        memcpy(p + len, ".bkg", 5);
+        if (GetFileAttributesA(p) != INVALID_FILE_ATTRIBUTES) {
+            snprintf(out, out_cap, "%s", p);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Lese .bkg-Manifest und wende Chunk-Ersatzdaten auf eine im Speicher
+ * liegende Kopie der Originaldatei an. Rückgabe: allokierter Buffer (free()en durch Aufrufer)
+ * oder NULL bei Fehler. *out_size erhält die Dateigröße. */
+static uint8_t *apply_delta_patch(const char *host_path, const char *bkg_path, int64_t *out_size) {
+    /* Originaldatei komplett einlesen */
+    FILE *fp = fopen(host_path, "rb");
+    if (!fp) return NULL;
+    fseek(fp, 0, SEEK_END);
+    long fsize = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    uint8_t *buf = malloc((size_t)fsize);
+    if (!buf) { fclose(fp); return NULL; }
+    if (fread(buf, 1, (size_t)fsize, fp) != (size_t)fsize) { free(buf); fclose(fp); return NULL; }
+    fclose(fp);
+
+    /* .bkg einlesen: BKG1-Header + Chunk-Einträge */
+    uint8_t *bkg = NULL;
+    long bsize = 0;
+    {
+        FILE *bf = fopen(bkg_path, "rb");
+        if (!bf) { free(buf); return NULL; }
+        fseek(bf, 0, SEEK_END);
+        bsize = ftell(bf);
+        fseek(bf, 0, SEEK_SET);
+        bkg = malloc((size_t)bsize);
+        if (!bkg) { fclose(bf); free(buf); return NULL; }
+        if (fread(bkg, 1, (size_t)bsize, bf) != (size_t)bsize) { free(bkg); free(buf); fclose(bf); return NULL; }
+        fclose(bf);
+    }
+    if (bsize < 12 || memcmp(bkg, "BKG1", 4) != 0) { free(bkg); free(buf); return NULL; }
+    uint32_t bcn = *(uint32_t *)(bkg + 4); /* chunk count */
+    if (bcn > 4096 || bsize < 12 + (size_t)bcn * 28) { free(bkg); free(buf); return NULL; }
+
+    for (uint32_t i = 0; i < bcn; i++) {
+        uint32_t off = *(uint32_t *)(bkg + 12 + i * 28);
+        uint32_t clen = *(uint32_t *)(bkg + 16 + i * 28);
+        /* Ersatzdatei neben dem .bkg: <bkg_pfad_ohne_.bkg>.XXXX */
+        size_t blen = strlen(bkg_path);
+        char cpath[MAX_PATH];
+        if (blen > 4 && _stricmp(bkg_path + blen - 4, ".bkg") == 0) {
+            snprintf(cpath, sizeof cpath, "%.*s.%04u", (int)(blen - 4), bkg_path, i);
+        } else {
+            snprintf(cpath, sizeof cpath, "%s.%04u", bkg_path, i);
+        }
+        FILE *cf = fopen(cpath, "rb");
+        if (!cf) continue;
+        fseek(cf, 0, SEEK_END);
+        long csize = ftell(cf);
+        fseek(cf, 0, SEEK_SET);
+        if (csize <= 0 || (size_t)csize != clen) { fclose(cf); continue; }
+        if ((size_t)(off + clen) > (size_t)fsize) { fclose(cf); continue; }
+        if (fread(buf + off, 1, (size_t)clen, cf) != (size_t)clen) { fclose(cf); continue; }
+        fclose(cf);
+    }
+    free(bkg);
+    *out_size = fsize;
+    return buf;
 }
 
 /* Alle .bkg-Sidecar-Pfade für einen Gast-Relativpfad über alle aktiven Mods.
