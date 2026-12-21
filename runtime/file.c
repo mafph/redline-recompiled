@@ -47,7 +47,7 @@ static struct {
 } g_links[MAX_LINKS] = {{"\\??\\D:", "\\Device\\CdRom0"}};
 
 /* Delta-Patch forward declarations (definiert weiter unten, nach Nt-Funktionen) */
-static int mod_delta_bkg_path(const char *rel, char *out, size_t out_cap);
+static int mod_delta_bkg_paths(const char *rel, char paths[][MAX_PATH], int max);
 static uint8_t *apply_delta_patch(const char *host_path, const char *bkg_path, int64_t *out_size);
 
 /* ---------------- paths ---------------- */
@@ -342,10 +342,25 @@ static uint32_t open_file(X86Ctx *c, uint32_t out_handle, uint32_t access, uint3
                 } else {
                     snprintf(rel, sizeof rel, "%s", guest);
                 }
-                char bkg_path[MAX_PATH];
-                if (mod_delta_bkg_path(rel, bkg_path, MAX_PATH)) {
-                    delta_buf = apply_delta_patch(host, bkg_path, &delta_size);
-                    if (delta_buf) delta_patched = 1;
+                char bkg_paths[MAX_MODS][MAX_PATH];
+                int nbkg = mod_delta_bkg_paths(rel, bkg_paths, MAX_MODS);
+                if (nbkg > 0) {
+                    FILE *fp = fopen(host, "rb");
+                    if (fp) {
+                        fseek(fp, 0, SEEK_END);
+                        long fsize = ftell(fp);
+                        fseek(fp, 0, SEEK_SET);
+                        uint8_t *delta_buf = malloc((size_t)fsize);
+                        if (delta_buf && fread(delta_buf, 1, (size_t)fsize, fp) == (size_t)fsize) {
+                            for (int j = 0; j < nbkg; j++) {
+                                apply_delta_patch_to_buf(delta_buf, fsize, bkg_paths[j]);
+                            }
+                            delta_patched = 1;
+                            delta_size = fsize;
+                        }
+                        fclose(fp);
+                        if (!delta_patched) { free(delta_buf); delta_buf = NULL; }
+                    }
                 }
             }
         }
@@ -906,33 +921,78 @@ static uint32_t k_NtQuerySymbolicLinkObject(X86Ctx *c, const uint32_t *a) {
     return STATUS_SUCCESS;
 }
 
-/* Einzelner .bkg-Sidecar-Pfad für einen Gast-Relativpfad (erster gefundener Mod).
- * Gibt 1 zurück und Pfad in out, sonst 0. */
-static int mod_delta_bkg_path(const char *rel, char *out, size_t out_cap) {
+/* Alle .bkg-Sidecar-Pfade für Delta-Patch über alle aktiven Mods.
+ * Gibt die Anzahl der gefundenen Pfade zurück (max. max).
+ * Spätere Mods überschreiben frühere beim Chunk-Merge. */
+static int mod_delta_bkg_paths(const char *rel, char paths[][MAX_PATH], int max) {
     char mods_dir[MAX_PATH];
     snprintf(mods_dir, sizeof mods_dir, "%s\\..\\mods", guest_path_root());
     const char *rel2 = rel;
     if (rel2[0] && rel2[1] == ':' && rel2[2] == '\\') rel2 += 3;
-    for (int i = 0; i < g_nmods; i++) {
+    int n = 0;
+    for (int i = 0; i < g_nmods && n < max; i++) {
         if (!mods_on(i)) continue;
         char p[MAX_PATH];
         snprintf(p, sizeof p, "%s\\%s\\%s", mods_dir, g_mod_name[i], rel2);
         size_t len = strlen(p);
-        if (len + 5 > out_cap) continue;
+        if (len + 5 > MAX_PATH) continue;
         memcpy(p + len, ".bkg", 5);
         if (GetFileAttributesA(p) != INVALID_FILE_ATTRIBUTES) {
-            snprintf(out, out_cap, "%s", p);
-            return 1;
+            snprintf(paths[n], MAX_PATH, "%s", p);
+            n++;
         }
     }
-    return 0;
+    return n;
+}
+
+/* Lese .bkg-Manifest und wende Chunk-Ersatzdaten auf einen bereits im
+ * Speicher liegenden Buffer an. Gibt 1 bei Erfolg, 0 bei Fehler. */
+static int apply_delta_patch_to_buf(uint8_t *buf, int64_t fsize, const char *bkg_path) {
+    uint8_t *bkg = NULL;
+    long bsize = 0;
+    {
+        FILE *bf = fopen(bkg_path, "rb");
+        if (!bf) return 0;
+        fseek(bf, 0, SEEK_END);
+        bsize = ftell(bf);
+        fseek(bf, 0, SEEK_SET);
+        bkg = malloc((size_t)bsize);
+        if (!bkg) { fclose(bf); return 0; }
+        if (fread(bkg, 1, (size_t)bsize, bf) != (size_t)bsize) { free(bkg); fclose(bf); return 0; }
+        fclose(bf);
+    }
+    if (bsize < 12 || memcmp(bkg, "BKG1", 4) != 0) { free(bkg); return 0; }
+    uint32_t bcn = *(uint32_t *)(bkg + 4);
+    if (bcn > 4096 || bsize < 12 + (size_t)bcn * 28) { free(bkg); return 0; }
+
+    for (uint32_t i = 0; i < bcn; i++) {
+        uint32_t off = *(uint32_t *)(bkg + 12 + i * 28);
+        uint32_t clen = *(uint32_t *)(bkg + 16 + i * 28);
+        size_t blen = strlen(bkg_path);
+        char cpath[MAX_PATH];
+        if (blen > 4 && _stricmp(bkg_path + blen - 4, ".bkg") == 0) {
+            snprintf(cpath, sizeof cpath, "%.*s.%04u", (int)(blen - 4), bkg_path, i);
+        } else {
+            snprintf(cpath, sizeof cpath, "%s.%04u", bkg_path, i);
+        }
+        FILE *cf = fopen(cpath, "rb");
+        if (!cf) continue;
+        fseek(cf, 0, SEEK_END);
+        long csize = ftell(cf);
+        fseek(cf, 0, SEEK_SET);
+        if (csize <= 0 || (size_t)csize != clen) { fclose(cf); continue; }
+        if ((size_t)(off + clen) > (size_t)fsize) { fclose(cf); continue; }
+        if (fread(buf + off, 1, (size_t)clen, cf) != (size_t)clen) { fclose(cf); continue; }
+        fclose(cf);
+    }
+    free(bkg);
+    return 1;
 }
 
 /* Lese .bkg-Manifest und wende Chunk-Ersatzdaten auf eine im Speicher
  * liegende Kopie der Originaldatei an. Rückgabe: allokierter Buffer (free()en durch Aufrufer)
  * oder NULL bei Fehler. *out_size erhält die Dateigröße. */
 static uint8_t *apply_delta_patch(const char *host_path, const char *bkg_path, int64_t *out_size) {
-    fprintf(stderr, "[DBG] apply_delta_patch: host=%s bkg=%s\n", host_path, bkg_path);
     /* Originaldatei komplett einlesen */
     FILE *fp = fopen(host_path, "rb");
     if (!fp) return NULL;
@@ -944,48 +1004,8 @@ static uint8_t *apply_delta_patch(const char *host_path, const char *bkg_path, i
     if (fread(buf, 1, (size_t)fsize, fp) != (size_t)fsize) { free(buf); fclose(fp); return NULL; }
     fclose(fp);
 
-    /* .bkg einlesen: BKG1-Header + Chunk-Einträge */
-    uint8_t *bkg = NULL;
-    long bsize = 0;
-    {
-        FILE *bf = fopen(bkg_path, "rb");
-        if (!bf) { free(buf); return NULL; }
-        fseek(bf, 0, SEEK_END);
-        bsize = ftell(bf);
-        fseek(bf, 0, SEEK_SET);
-        bkg = malloc((size_t)bsize);
-        if (!bkg) { fclose(bf); free(buf); return NULL; }
-        if (fread(bkg, 1, (size_t)bsize, bf) != (size_t)bsize) { free(bkg); free(buf); fclose(bf); return NULL; }
-        fclose(bf);
-    }
-    if (bsize < 12 || memcmp(bkg, "BKG1", 4) != 0) { free(bkg); free(buf); fprintf(stderr, "[DBG] apply_delta_patch: bad bkg magic\n"); return NULL; }
-    uint32_t bcn = *(uint32_t *)(bkg + 4); /* chunk count */
-    fprintf(stderr, "[DBG] apply_delta_patch: bcn=%u bsize=%ld\n", bcn, bsize);
-    if (bcn > 4096 || bsize < 12 + (size_t)bcn * 28) { free(bkg); free(buf); fprintf(stderr, "[DBG] apply_delta_patch: bcn/bsize check failed\n"); return NULL; }
+    if (!apply_delta_patch_to_buf(buf, fsize, bkg_path)) { free(buf); return NULL; }
 
-    for (uint32_t i = 0; i < bcn; i++) {
-        uint32_t off = *(uint32_t *)(bkg + 12 + i * 28);
-        uint32_t clen = *(uint32_t *)(bkg + 16 + i * 28);
-        /* Ersatzdatei neben dem .bkg: <bkg_pfad_ohne_.bkg>.XXXX */
-        size_t blen = strlen(bkg_path);
-        char cpath[MAX_PATH];
-        if (blen > 4 && _stricmp(bkg_path + blen - 4, ".bkg") == 0) {
-            snprintf(cpath, sizeof cpath, "%.*s.%04u", (int)(blen - 4), bkg_path, i);
-        } else {
-            snprintf(cpath, sizeof cpath, "%s.%04u", bkg_path, i);
-        }
-        FILE *cf = fopen(cpath, "rb");
-        if (!cf) { fprintf(stderr, "[DBG] apply_delta_patch: chunk %u cannot open %s\n", i, cpath); continue; }
-        fseek(cf, 0, SEEK_END);
-        long csize = ftell(cf);
-        fseek(cf, 0, SEEK_SET);
-        if (csize <= 0 || (size_t)csize != clen) { fprintf(stderr, "[DBG] apply_delta_patch: chunk %u size mismatch csize=%ld clen=%u\n", i, csize, clen); fclose(cf); continue; }
-        if ((size_t)(off + clen) > (size_t)fsize) { fprintf(stderr, "[DBG] apply_delta_patch: chunk %u off+clen > fsize\n", i); fclose(cf); continue; }
-        if (fread(buf + off, 1, (size_t)clen, cf) != (size_t)clen) { fprintf(stderr, "[DBG] apply_delta_patch: chunk %u fread failed\n", i); fclose(cf); continue; }
-        fclose(cf);
-        fprintf(stderr, "[DBG] apply_delta_patch: chunk %u applied off=%u clen=%u\n", i, off, clen);
-    }
-    free(bkg);
     *out_size = fsize;
     return buf;
 }
