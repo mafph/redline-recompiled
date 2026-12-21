@@ -83,6 +83,76 @@ def pack_ca2(archive_bytes, out_path):
             bf.write(struct.pack("<2I20s", off, clen, sha1))
 
 
+def build_ca2_delta(src_ca2, archive_bytes, out_dir, base_name):
+    """Build a delta patch for a CA2 file.
+
+    Compares the original CA2 (decompressed chunk by chunk, each chunk = 4 MiB
+    uncompressed) with the modified archive_bytes (split into 4 MiB chunks).
+    Writes only the changed chunks as <base_name>.ca2.bkg manifest +
+    <base_name>.ca2.XXXX replacement files. No full <base_name>.ca2 is written,
+    so the runtime's delta-patch path (apply_delta_patch) is used instead of
+    mod_file() full-file replacement.
+
+    Args:
+        src_ca2: Path to the original CA2 file (used for chunk file offsets).
+        archive_bytes: Modified archive bytes (header + body).
+        out_dir: Output directory (e.g. mods/cheat_unlock_all/media/cabs).
+        base_name: Base name without extension (e.g. "Mega" -> Mega.ca2.bkg,
+                   Mega.ca2.0000).
+
+    Returns:
+        List of changed chunk indices.
+    """
+    raw = open(src_ca2, "rb").read()
+
+    # Decompress original chunk by chunk
+    orig_chunks = []  # list of (uncompressed_data, file_offset)
+    pos = 0
+    while pos < len(raw) and raw[pos:pos + 1] == b"\x78":
+        z = zlib.decompressobj()
+        u = z.decompress(raw[pos:])
+        used = len(raw) - pos - len(z.unused_data)
+        pad = len(z.unused_data) - len(z.unused_data.lstrip(b"\0"))
+        orig_chunks.append((u, pos))
+        pos += used + pad
+
+    # Split modified archive into 4 MiB chunks (same boundaries as original)
+    new_chunks = []
+    for off in range(0, len(archive_bytes), CHUNK_SIZE):
+        new_chunks.append(archive_bytes[off:off + CHUNK_SIZE])
+
+    # Compare and write changed chunks
+    os.makedirs(out_dir, exist_ok=True)
+    changed = []
+
+    for i in range(max(len(orig_chunks), len(new_chunks))):
+        orig_u = orig_chunks[i][0] if i < len(orig_chunks) else b""
+        new_u = new_chunks[i] if i < len(new_chunks) else b""
+
+        if orig_u != new_u:
+            comp = zlib.compress(new_u, 9)
+            sha1 = hashlib.sha1(new_u).digest()
+
+            # Write replacement chunk data
+            xxxx_path = os.path.join(out_dir, f"{base_name}.ca2.{i:04d}")
+            with open(xxxx_path, "wb") as f:
+                f.write(comp)
+
+            # File offset in original CA2 (for .bkg entry; apply_delta_patch
+            # writes to buf[off] where buf is the original file)
+            file_off = orig_chunks[i][1] if i < len(orig_chunks) else 0
+            changed.append((i, file_off, comp, new_u, sha1))
+
+    # Write .bkg with only changed chunks (BKG1 header + per-chunk entries)
+    bkg_path = os.path.join(out_dir, f"{base_name}.ca2.bkg")
+    with open(bkg_path, "wb") as bf:
+        bf.write(struct.pack("<4s2I", b"BKG1", len(changed), 0))
+        for idx, off, comp, new_u, sha1 in changed:
+            bf.write(struct.pack("<2I20s", off, len(comp), sha1))
+
+    return [c[0] for c in changed]
+
+
 def make_bkg_bytes(ca2_path):
     raw = open(ca2_path, "rb").read()
     pos = 0
@@ -385,7 +455,13 @@ def cmd_build(args):
     struct.pack_into("<I", prefix, 20, first_off + total_size)
 
     archive_bytes = bytes(prefix) + bytes(body)
-    pack_ca2(archive_bytes, out_path)
+    # Delta patch: write only changed chunks as <base>.ca2.bkg + <base>.ca2.XXXX
+    # No full .ca2 is written, so runtime uses apply_delta_patch() instead of
+    # mod_file() full-file replacement.
+    out_dir = os.path.dirname(os.path.abspath(out_path))
+    base_name = os.path.splitext(os.path.basename(out_path))[0]
+    changed = build_ca2_delta(args.archive, archive_bytes, out_dir, base_name)
+    print(f"Delta patch: {len(changed)} changed chunk(s) -> {out_dir}")
     if not args.out:
         mod_dir = os.path.join("mods", args.name)
         readme_path = os.path.join(mod_dir, "README.md")
@@ -398,7 +474,7 @@ def cmd_build(args):
                 f"- **Toggle in-game:** Main Menu -> Recomp Settings -> MODS (`{args.name}: ON/OFF`)\n"
                 f"- **Rebuild:** `python tools/eventmod.py build --name {args.name} --preset {args.preset}`\n"
             )
-    print(f"modified {modified} series -> {out_path}")
+    print(f"modified {modified} series -> delta patch in {out_dir}")
 
 
 def main():
