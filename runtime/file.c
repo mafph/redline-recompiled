@@ -911,10 +911,12 @@ static uint32_t k_NtQuerySymbolicLinkObject(X86Ctx *c, const uint32_t *a) {
 static int mod_delta_bkg_path(const char *rel, char *out, size_t out_cap) {
     char mods_dir[MAX_PATH];
     snprintf(mods_dir, sizeof mods_dir, "%s\\..\\mods", guest_path_root());
+    const char *rel2 = rel;
+    if (rel2[0] && rel2[1] == ':' && rel2[2] == '\\') rel2 += 3;
     for (int i = 0; i < g_nmods; i++) {
         if (!mods_on(i)) continue;
         char p[MAX_PATH];
-        snprintf(p, sizeof p, "%s\\%s\\%s", mods_dir, g_mod_name[i], rel);
+        snprintf(p, sizeof p, "%s\\%s\\%s", mods_dir, g_mod_name[i], rel2);
         size_t len = strlen(p);
         if (len + 5 > out_cap) continue;
         memcpy(p + len, ".bkg", 5);
@@ -930,6 +932,7 @@ static int mod_delta_bkg_path(const char *rel, char *out, size_t out_cap) {
  * liegende Kopie der Originaldatei an. Rückgabe: allokierter Buffer (free()en durch Aufrufer)
  * oder NULL bei Fehler. *out_size erhält die Dateigröße. */
 static uint8_t *apply_delta_patch(const char *host_path, const char *bkg_path, int64_t *out_size) {
+    fprintf(stderr, "[DBG] apply_delta_patch: host=%s bkg=%s\n", host_path, bkg_path);
     /* Originaldatei komplett einlesen */
     FILE *fp = fopen(host_path, "rb");
     if (!fp) return NULL;
@@ -955,9 +958,10 @@ static uint8_t *apply_delta_patch(const char *host_path, const char *bkg_path, i
         if (fread(bkg, 1, (size_t)bsize, bf) != (size_t)bsize) { free(bkg); free(buf); fclose(bf); return NULL; }
         fclose(bf);
     }
-    if (bsize < 12 || memcmp(bkg, "BKG1", 4) != 0) { free(bkg); free(buf); return NULL; }
+    if (bsize < 12 || memcmp(bkg, "BKG1", 4) != 0) { free(bkg); free(buf); fprintf(stderr, "[DBG] apply_delta_patch: bad bkg magic\n"); return NULL; }
     uint32_t bcn = *(uint32_t *)(bkg + 4); /* chunk count */
-    if (bcn > 4096 || bsize < 12 + (size_t)bcn * 28) { free(bkg); free(buf); return NULL; }
+    fprintf(stderr, "[DBG] apply_delta_patch: bcn=%u bsize=%ld\n", bcn, bsize);
+    if (bcn > 4096 || bsize < 12 + (size_t)bcn * 28) { free(bkg); free(buf); fprintf(stderr, "[DBG] apply_delta_patch: bcn/bsize check failed\n"); return NULL; }
 
     for (uint32_t i = 0; i < bcn; i++) {
         uint32_t off = *(uint32_t *)(bkg + 12 + i * 28);
@@ -971,14 +975,15 @@ static uint8_t *apply_delta_patch(const char *host_path, const char *bkg_path, i
             snprintf(cpath, sizeof cpath, "%s.%04u", bkg_path, i);
         }
         FILE *cf = fopen(cpath, "rb");
-        if (!cf) continue;
+        if (!cf) { fprintf(stderr, "[DBG] apply_delta_patch: chunk %u cannot open %s\n", i, cpath); continue; }
         fseek(cf, 0, SEEK_END);
         long csize = ftell(cf);
         fseek(cf, 0, SEEK_SET);
-        if (csize <= 0 || (size_t)csize != clen) { fclose(cf); continue; }
-        if ((size_t)(off + clen) > (size_t)fsize) { fclose(cf); continue; }
-        if (fread(buf + off, 1, (size_t)clen, cf) != (size_t)clen) { fclose(cf); continue; }
+        if (csize <= 0 || (size_t)csize != clen) { fprintf(stderr, "[DBG] apply_delta_patch: chunk %u size mismatch csize=%ld clen=%u\n", i, csize, clen); fclose(cf); continue; }
+        if ((size_t)(off + clen) > (size_t)fsize) { fprintf(stderr, "[DBG] apply_delta_patch: chunk %u off+clen > fsize\n", i); fclose(cf); continue; }
+        if (fread(buf + off, 1, (size_t)clen, cf) != (size_t)clen) { fprintf(stderr, "[DBG] apply_delta_patch: chunk %u fread failed\n", i); fclose(cf); continue; }
         fclose(cf);
+        fprintf(stderr, "[DBG] apply_delta_patch: chunk %u applied off=%u clen=%u\n", i, off, clen);
     }
     free(bkg);
     *out_size = fsize;
@@ -1009,8 +1014,13 @@ static int mod_bkg_paths(const char *rel, char paths[][MAX_PATH], int max) {
 
 void mods_bkgdinst(void) {
     mods_init();
-    if (!g_nmods || M32(0x10000u) != 0x48454258u /* "XBEH" */) return;
+    fprintf(stderr, "[DBG] mods_bkgdinst: g_nmods=%d\n", g_nmods);
+    if (!g_nmods || M32(0x10000u) != 0x48454258u /* "XBEH" */) {
+        fprintf(stderr, "[DBG] mods_bkgdinst: no mods or not XBEH (M32(0x10000)=%08X)\n", M32(0x10000u));
+        return;
+    }
     uint32_t base = M32(0x10104u), nsec = M32(0x1011Cu), sechdr = M32(0x10120u);
+    fprintf(stderr, "[DBG] mods_bkgdinst: base=%08X nsec=%u sechdr=%08X\n", base, nsec, sechdr);
     if (!base || nsec > 128) return;
     uint32_t sh = 0;
     for (uint32_t i = 0; i < nsec; i++) {
@@ -1042,6 +1052,7 @@ void mods_bkgdinst(void) {
         const uint32_t *fe = (const uint32_t *)(old + 20 + 20 * i);
         const char *src = strs + fe[0];
         if (!starts_with_i(src, "D:\\")) continue;
+        fprintf(stderr, "[DBG] mods_bkgdinst: file %s cstart=%u cn=%u\n", src, fe[2], fe[3]);
         char bkg_paths[MAX_MODS][MAX_PATH];
         int nbkg = mod_bkg_paths(src + 2, bkg_paths, MAX_MODS);
         if (nbkg == 0) continue;
